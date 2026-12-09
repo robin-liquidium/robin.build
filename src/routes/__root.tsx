@@ -6,10 +6,14 @@ import {
 } from "@tanstack/react-router";
 import { lazy, type ReactNode, Suspense } from "react";
 import { NoiseBackground } from "@/components/NoiseBackground";
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  TWITTER_HANDLE,
+} from "@/lib/site";
 import "../styles/globals.css";
 
-const APP_TITLE = "robin.build";
-const APP_DESCRIPTION = "robin.build";
 const DevAgentation = import.meta.env.DEV
   ? lazy(async () => {
       const { Agentation } = await import("agentation");
@@ -34,8 +38,11 @@ export const Route = createRootRoute({
         content:
           "width=device-width, initial-scale=1, interactive-widget=resizes-content",
       },
-      { title: APP_TITLE },
-      { name: "description", content: APP_DESCRIPTION },
+      { title: SITE_TITLE },
+      { name: "description", content: SITE_DESCRIPTION },
+      { name: "author", content: "Robin Obermaier" },
+      { property: "og:site_name", content: SITE_NAME },
+      { name: "twitter:creator", content: TWITTER_HANDLE },
       { name: "color-scheme", content: "light dark" },
     ],
     links: [

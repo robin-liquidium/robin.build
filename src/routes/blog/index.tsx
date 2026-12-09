@@ -1,18 +1,19 @@
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { getBlogPosts } from "@/lib/blog";
-import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
+import { BLOG_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import { HomeScreen } from "@/src/features/home/HomeScreen";
 
 export const Route = createFileRoute("/blog/")({
   head: () => ({
     meta: [
       { title: `Blog | ${SITE_NAME}` },
-      { name: "description", content: SITE_DESCRIPTION },
+      { name: "description", content: BLOG_DESCRIPTION },
       { property: "og:title", content: `Blog | ${SITE_NAME}` },
-      { property: "og:description", content: SITE_DESCRIPTION },
+      { property: "og:description", content: BLOG_DESCRIPTION },
+      { property: "og:url", content: `${SITE_URL}/blog` },
       { property: "og:type", content: "website" },
     ],
-    links: [{ rel: "canonical", href: "/blog" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/blog` }],
   }),
   component: BlogIndexRoute,
 });
