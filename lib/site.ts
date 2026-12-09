@@ -17,6 +17,7 @@ export const LIQUIDIUM_ORG_ID = "https://liquidium.fi/#organization" as const;
 
 export const PERSON_SAME_AS = [
   "https://x.com/robin_liquidium",
+  "https://claude.ai/u/robin",
   "https://github.com/robin-liquidium",
   "https://www.linkedin.com/in/robin-o-385a22218/",
   "https://liquidium.fi/company#robin-obermaier",
@@ -55,6 +56,7 @@ export const PERSON_PROFILE = {
 
 export const PROFILE_LINKS = [
   { label: "X (@robin_liquidium)", href: "https://x.com/robin_liquidium" },
+  { label: "Claude (@robin)", href: "https://claude.ai/u/robin" },
   { label: "GitHub", href: "https://github.com/robin-liquidium" },
   {
     label: "LinkedIn",
