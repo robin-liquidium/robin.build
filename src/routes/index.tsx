@@ -64,12 +64,17 @@ function HomeRoute() {
           <ul>
             {FEATURED_PROJECTS.map((project) => (
               <li key={project.href}>
-                <a href={project.href}>{project.name}</a>: {project.summary}
+                <a href={project.href} tabIndex={-1}>
+                  {project.name}
+                </a>
+                : {project.summary}
               </li>
             ))}
             <li>
-              <a href={`${SITE_URL}/blog`}>Blog</a>: Notes and technical writing
-              from Robin Obermaier.
+              <a href={`${SITE_URL}/blog`} tabIndex={-1}>
+                Blog
+              </a>
+              : Notes and technical writing from Robin Obermaier.
             </li>
           </ul>
         </section>
@@ -78,7 +83,7 @@ function HomeRoute() {
           <ul>
             {PROFILE_LINKS.map((profile) => (
               <li key={profile.href}>
-                <a href={profile.href} rel="me">
+                <a href={profile.href} rel="me" tabIndex={-1}>
                   {profile.label}
                 </a>
               </li>

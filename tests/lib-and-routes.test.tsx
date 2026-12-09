@@ -276,6 +276,9 @@ describe("routes", () => {
     expect(
       within(hiddenProfile).getByRole("heading", { level: 1 }),
     ).toHaveTextContent(PERSON_PROFILE.name);
+    for (const link of within(hiddenProfile).getAllByRole("link")) {
+      expect(link).toHaveAttribute("tabindex", "-1");
+    }
     const jsonLd = container.querySelector(
       'script[type="application/ld+json"]',
     );
