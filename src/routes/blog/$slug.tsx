@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BlogPostContent } from "@/components/blog/BlogPostContent";
 import { getBlogPostBySlug, getBlogPostUrl } from "@/lib/blog";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { buildBlogAuthorSchema, SITE_NAME, serializeJsonLd } from "@/lib/site";
 import { HomeScreen } from "@/src/features/home/HomeScreen";
 
 export const Route = createFileRoute("/blog/$slug")({
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/blog/$slug")({
         { property: "article:modified_time", content: post.updatedAt },
         { name: "keywords", content: post.tags.join(", ") },
       ],
-      links: [{ rel: "canonical", href: `/blog/${post.slug}` }],
+      links: [{ rel: "canonical", href: url }],
     };
   },
   component: BlogPostRoute,
@@ -50,11 +50,7 @@ function BlogPostRoute() {
     description: post.description,
     datePublished: post.publishedAt,
     dateModified: post.updatedAt,
-    author: {
-      "@type": "Person",
-      name: "Robin",
-      url: SITE_URL,
-    },
+    author: buildBlogAuthorSchema(),
     mainEntityOfPage: getBlogPostUrl(post.slug),
     keywords: post.tags.join(", "),
   };
@@ -77,7 +73,7 @@ function BlogPostRoute() {
       <script
         type="application/ld+json"
         // JSON-LD is serialized from typed local blog data.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
     </>
   );

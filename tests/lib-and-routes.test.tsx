@@ -17,7 +17,19 @@ import {
   getShortcutIconSrc,
   PROJECT_WEB_SHORTCUTS,
 } from "@/lib/desktop-shortcuts";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import {
+  BLOG_DESCRIPTION,
+  buildBlogAuthorSchema,
+  buildHomeStructuredData,
+  PERSON_ID,
+  PERSON_PROFILE,
+  PERSON_SAME_AS,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+  serializeJsonLd,
+} from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { testRouterState } from "./setup";
 
@@ -83,10 +95,24 @@ function requireRouteServer(route: RouteWithComponent) {
 }
 
 describe("site data", () => {
-  it("exports the public site constants", () => {
+  it("exports the public site constants and structured data builders", () => {
     expect(SITE_URL).toBe("https://robin.build");
     expect(SITE_NAME).toBe("robin.build");
-    expect(SITE_DESCRIPTION).toContain("Educational notes");
+    expect(SITE_TITLE).toContain("Robin Obermaier");
+    expect(SITE_DESCRIPTION).toContain("Liquidium");
+    expect(BLOG_DESCRIPTION).toContain("Educational notes");
+
+    const homeGraph = buildHomeStructuredData();
+    expect(homeGraph["@graph"]).toHaveLength(3);
+    expect(buildBlogAuthorSchema()).toMatchObject({
+      "@type": "Person",
+      "@id": PERSON_ID,
+      name: PERSON_PROFILE.name,
+      url: SITE_URL,
+    });
+    expect(serializeJsonLd({ html: "<script>" })).toBe(
+      '{"html":"\\u003cscript>"}',
+    );
   });
 
   it("sorts, finds, and links blog posts", () => {
@@ -172,7 +198,7 @@ describe("routes", () => {
     const route = asTestRoute(rootModule.Route);
 
     expect(route.head?.({ params: {} }).meta).toContainEqual({
-      title: "robin.build",
+      title: SITE_TITLE,
     });
     expect(
       renderToStaticMarkup(React.createElement(route.component)),
@@ -220,15 +246,41 @@ describe("routes", () => {
     }
   });
 
-  it("renders the index route metadata and component", async () => {
+  it("renders the index route metadata, entity profile, and component", async () => {
     const { Route } = await import("@/src/routes/index");
     const route = asTestRoute(Route);
+    const head = route.head?.({ params: {} });
 
-    expect(route.head?.({ params: {} }).meta).toContainEqual({
-      title: "robin.build",
+    expect(head?.meta).toContainEqual({
+      title: SITE_TITLE,
     });
-    render(React.createElement(route.component));
+    expect(head?.meta).toContainEqual({
+      property: "og:type",
+      content: "profile",
+    });
+    expect(head?.links).toContainEqual({
+      rel: "canonical",
+      href: SITE_URL,
+    });
+    expect(head?.links).toContainEqual({
+      rel: "me",
+      href: PERSON_SAME_AS[0],
+    });
+
+    const { container } = render(React.createElement(route.component));
     expect(screen.getByLabelText("robin.build")).toBeVisible();
+    const hiddenProfile = container.querySelector<HTMLElement>("main.sr-only");
+    if (!hiddenProfile) {
+      throw new Error("Expected the server-rendered profile landmark.");
+    }
+    expect(
+      within(hiddenProfile).getByRole("heading", { level: 1 }),
+    ).toHaveTextContent(PERSON_PROFILE.name);
+    const jsonLd = container.querySelector(
+      'script[type="application/ld+json"]',
+    );
+    expect(jsonLd).toHaveTextContent(PERSON_PROFILE.name);
+    expect(jsonLd).toHaveTextContent(PERSON_SAME_AS[0]);
   });
 
   it("redirects the blog index to the newest post", async () => {
@@ -237,7 +289,7 @@ describe("routes", () => {
 
     expect(route.head?.({ params: {} }).links).toContainEqual({
       rel: "canonical",
-      href: "/blog",
+      href: `${SITE_URL}/blog`,
     });
     render(React.createElement(route.component));
 
@@ -270,7 +322,7 @@ describe("routes", () => {
     expect(knownHead?.meta).toContainEqual({ title: FIRST_BLOG_POST.title });
     expect(knownHead?.links).toContainEqual({
       rel: "canonical",
-      href: `/blog/${FIRST_BLOG_POST.slug}`,
+      href: getBlogPostUrl(FIRST_BLOG_POST.slug),
     });
     expect(missingHead?.meta).toContainEqual({
       title: `Post not found | ${SITE_NAME}`,
