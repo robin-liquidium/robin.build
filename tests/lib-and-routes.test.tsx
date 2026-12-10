@@ -12,6 +12,13 @@ import {
   getBlogPostUrl,
 } from "@/lib/blog";
 import {
+  clampMenuPosition,
+  hasExceededDragThreshold,
+  normalizeSelectionRect,
+  rectsIntersect,
+  sortDesktopItems,
+} from "@/lib/desktop-selection";
+import {
   DESKTOP_README_CONTENT,
   DESKTOP_README_FILE_NAME,
   getShortcutIconSrc,
@@ -21,6 +28,7 @@ import {
   BLOG_DESCRIPTION,
   buildBlogAuthorSchema,
   buildHomeStructuredData,
+  FEATURED_PROJECTS,
   PERSON_ID,
   PERSON_PROFILE,
   PERSON_SAME_AS,
@@ -145,6 +153,15 @@ describe("site data", () => {
     const daylineShortcut = PROJECT_WEB_SHORTCUTS.find(
       (shortcut) => shortcut.id === "dayline",
     );
+    const satomaShortcut = PROJECT_WEB_SHORTCUTS.find(
+      (shortcut) => shortcut.id === "satoma-sans",
+    );
+    const budsShortcut = PROJECT_WEB_SHORTCUTS.find(
+      (shortcut) => shortcut.id === "redmi-buds-bar",
+    );
+    const fungusShortcut = PROJECT_WEB_SHORTCUTS.find(
+      (shortcut) => shortcut.id === "fungus",
+    );
     const shortcutWithTheme = PROJECT_WEB_SHORTCUTS.find(
       (shortcut) => shortcut.id === "liquidium-fi",
     );
@@ -161,6 +178,23 @@ describe("site data", () => {
       host: "dayline.robin.build",
       href: "https://dayline.robin.build",
     });
+    expect(satomaShortcut).toMatchObject({
+      host: "satoma.robin.build",
+      href: "https://satoma.robin.build",
+    });
+    expect(budsShortcut).toMatchObject({
+      host: "buds.robin.build",
+      href: "https://buds.robin.build",
+    });
+    expect(fungusShortcut).toMatchObject({
+      host: "fungus.build",
+      href: "https://fungus.build",
+    });
+    expect(
+      FEATURED_PROJECTS.some(
+        (project) => project.href === "https://fungus.build",
+      ),
+    ).toBe(true);
     expect(getShortcutIconSrc(themedShortcut, true)).toContain("dark");
     expect(getShortcutIconSrc(themedShortcut, false)).toContain("light");
     expect(getShortcutIconSrc(shortcutFallback, true)).toBe(
@@ -168,6 +202,68 @@ describe("site data", () => {
     );
     expect(DESKTOP_README_FILE_NAME).toBe("README.md");
     expect(DESKTOP_README_CONTENT).toContain("Quick Start");
+    expect(DESKTOP_README_CONTENT).toContain("satoma.robin.build");
+    expect(DESKTOP_README_CONTENT).toContain("buds.robin.build");
+    expect(DESKTOP_README_CONTENT).toContain("fungus.build");
+  });
+
+  it("normalizes marquee selection geometry, clamps menus, and sorts items", () => {
+    const rect = normalizeSelectionRect({ x: 120, y: 90 }, { x: 20, y: 30 });
+    expect(rect).toEqual({
+      left: 20,
+      top: 30,
+      right: 120,
+      bottom: 90,
+      width: 100,
+      height: 60,
+    });
+
+    expect(hasExceededDragThreshold({ x: 10, y: 10 }, { x: 12, y: 12 })).toBe(
+      false,
+    );
+    expect(hasExceededDragThreshold({ x: 10, y: 10 }, { x: 14, y: 10 })).toBe(
+      true,
+    );
+    expect(hasExceededDragThreshold({ x: 10, y: 10 }, { x: 10, y: 15 })).toBe(
+      true,
+    );
+
+    expect(
+      rectsIntersect(rect, { left: 100, top: 80, right: 160, bottom: 130 }),
+    ).toBe(true);
+    expect(
+      rectsIntersect(rect, { left: 130, top: 100, right: 180, bottom: 140 }),
+    ).toBe(false);
+
+    expect(
+      clampMenuPosition(
+        { x: 950, y: 780 },
+        { width: 220, height: 260 },
+        { width: 1000, height: 800 },
+      ),
+    ).toEqual({ x: 772, y: 532 });
+    expect(
+      clampMenuPosition(
+        { x: -10, y: -5 },
+        { width: 220, height: 260 },
+        { width: 1000, height: 800 },
+      ),
+    ).toEqual({ x: 8, y: 8 });
+
+    const sampleItems = [
+      { label: "Satoma Sans" },
+      { label: "Blog" },
+      { label: "Fungus" },
+    ];
+    expect(
+      sortDesktopItems(sampleItems, "default").map((i) => i.label),
+    ).toEqual(["Satoma Sans", "Blog", "Fungus"]);
+    expect(
+      sortDesktopItems(sampleItems, "name-asc").map((i) => i.label),
+    ).toEqual(["Blog", "Fungus", "Satoma Sans"]);
+    expect(
+      sortDesktopItems(sampleItems, "name-desc").map((i) => i.label),
+    ).toEqual(["Satoma Sans", "Fungus", "Blog"]);
   });
 
   it("merges conditional class names with Tailwind conflict resolution", () => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { Haptic } from "@/components/ui/haptic";
 import { cn } from "@/lib/utils";
 
 interface CalculatorAppProps {
@@ -20,7 +21,7 @@ export function CalculatorApp({ className }: CalculatorAppProps) {
       key={label}
       onClick={opts?.onClick}
       className={cn(
-        "grid place-items-center rounded-full text-lg font-medium shadow-sm",
+        "relative grid place-items-center rounded-full text-lg font-medium shadow-sm",
         "bg-secondary/60 hover:bg-secondary transition-colors w-full",
         opts?.span ? "h-full" : "aspect-square",
         opts?.variant === "op" &&
@@ -32,6 +33,7 @@ export function CalculatorApp({ className }: CalculatorAppProps) {
       )}
     >
       {label}
+      <Haptic />
     </button>
   );
 

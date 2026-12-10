@@ -12,7 +12,7 @@ const textKeySeparator = "\u0000";
 const getTextsKey = (texts: string[]) => texts.join(textKeySeparator);
 
 /** Drives the imperative blur/opacity loop for the morphing text spans. */
-const useMorphingText = (texts: string[]) => {
+const useMorphingText = (texts: string[], paused: boolean) => {
   const textIndexRef = useRef(0);
   const morphRef = useRef(0);
   const cooldownRef = useRef(0);
@@ -72,10 +72,31 @@ const useMorphingText = (texts: string[]) => {
   }, []);
 
   useEffect(() => {
-    let animationFrameId: number;
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+
+    if (paused || reducedMotion) {
+      const [current1, current2] = [text1Ref.current, text2Ref.current];
+      if (current1 && current2) {
+        current1.style.filter = "none";
+        current1.style.opacity = "0%";
+        current2.style.filter = "none";
+        current2.style.opacity = "100%";
+        current2.textContent = texts[textIndexRef.current % texts.length] ?? "";
+      }
+      return;
+    }
+
+    let animationFrameId = 0;
+    timeRef.current = new Date();
 
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
+      if (document.hidden) {
+        timeRef.current = new Date();
+        return;
+      }
 
       const newTime = new Date();
       const dt = (newTime.getTime() - timeRef.current.getTime()) / 1000;
@@ -91,7 +112,7 @@ const useMorphingText = (texts: string[]) => {
     return () => {
       cancelAnimationFrame(animationFrameId);
     };
-  }, [doMorph, doCooldown]);
+  }, [doMorph, doCooldown, paused, texts]);
 
   return { text1Ref, text2Ref };
 };
@@ -99,11 +120,15 @@ const useMorphingText = (texts: string[]) => {
 interface MorphingTextProps {
   className?: string;
   texts: string[];
+  paused?: boolean;
 }
 
 /** Renders the two text layers mutated by the morphing animation loop. */
-const Texts: React.FC<Pick<MorphingTextProps, "texts">> = ({ texts }) => {
-  const { text1Ref, text2Ref } = useMorphingText(texts);
+const Texts: React.FC<Pick<MorphingTextProps, "texts" | "paused">> = ({
+  texts,
+  paused = false,
+}) => {
+  const { text1Ref, text2Ref } = useMorphingText(texts, paused);
   return (
     <>
       <span
@@ -143,6 +168,7 @@ const SvgFilters: React.FC = () => (
 export const MorphingText: React.FC<MorphingTextProps> = ({
   texts,
   className,
+  paused = false,
 }) => (
   <div
     className={cn(
@@ -150,7 +176,7 @@ export const MorphingText: React.FC<MorphingTextProps> = ({
       className,
     )}
   >
-    <Texts key={getTextsKey(texts)} texts={texts} />
+    <Texts key={getTextsKey(texts)} texts={texts} paused={paused} />
     <SvgFilters />
   </div>
 );

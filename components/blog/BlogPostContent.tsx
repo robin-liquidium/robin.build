@@ -37,7 +37,7 @@ export function BlogPostContent({ post }: BlogPostContentProps) {
         if (block.type === "code") {
           return (
             <pre
-              className="overflow-x-auto rounded-md border border-border bg-muted/50 p-4 text-sm leading-6 text-foreground"
+              className="overflow-x-auto overscroll-x-contain rounded-md border border-border bg-muted/50 p-4 font-mono text-xs leading-6 text-foreground touch-pan-x select-text sm:text-sm"
               key={blockKey}
             >
               <code>{block.code}</code>

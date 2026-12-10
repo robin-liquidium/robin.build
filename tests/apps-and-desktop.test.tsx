@@ -20,6 +20,7 @@ import NotesApp from "@/components/os/apps/NotesApp";
 import SnakeApp from "@/components/os/apps/SnakeApp";
 import TextReaderApp from "@/components/os/apps/TextReaderApp";
 import { Desktop } from "@/components/os/Desktop";
+import { DesktopContextMenu } from "@/components/os/DesktopContextMenu";
 import StatusBar, { navigateHome } from "@/components/os/StatusBar";
 import { BLOG_POSTS } from "@/lib/blog";
 import {
@@ -34,7 +35,7 @@ if (!FIRST_BLOG_POST) {
 }
 
 /** Browser UUID return shape used by crypto.randomUUID. */
-type BrowserUuid = ReturnType<Crypto["randomUUID"]>;
+type BrowserUuid = `${string}-${string}-${string}-${string}-${string}`;
 
 /** Stable UUID used by notes tests when mocking browser crypto. */
 const TEST_NOTE_ID: BrowserUuid = "00000000-0000-4000-8000-000000000000";
@@ -260,6 +261,26 @@ describe("Blog app", () => {
       vi.advanceTimersByTime(1600);
     });
     expect(screen.getByRole("button", { name: "Copy link" })).toBeVisible();
+
+    // Mobile post picker expands and switches posts
+    const togglePosts = screen.getByRole("button", {
+      name: new RegExp(`All posts \\(${BLOG_POSTS.length}\\)`),
+    });
+    expect(togglePosts).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(togglePosts);
+    expect(togglePosts).toHaveAttribute("aria-expanded", "true");
+    const secondPost = BLOG_POSTS[1];
+    if (secondPost) {
+      const mobilePostButtons = screen.getAllByRole("button", {
+        name: new RegExp(secondPost.title),
+      });
+      const firstMatch = mobilePostButtons[0];
+      if (firstMatch) fireEvent.click(firstMatch);
+      expect(togglePosts).toHaveAttribute("aria-expanded", "false");
+      expect(
+        screen.getByRole("heading", { name: secondPost.title }),
+      ).toBeVisible();
+    }
   });
 
   it("falls back to execCommand when clipboard writes fail", async () => {
@@ -598,6 +619,180 @@ describe("Desktop and Snake app", () => {
 
     await user.click(screen.getByRole("button", { name: "Toggle theme" }));
     expect(localStorage.getItem("theme")).toBe("dark");
+  });
+
+  it("supports desktop right-click menus, marquee drag selection, and keyboard selection", async () => {
+    const user = userEvent.setup();
+    const writeText = vi
+      .spyOn(navigator.clipboard, "writeText")
+      .mockResolvedValue(undefined);
+
+    const { container } = render(<Desktop name="Robin" />);
+    const desktopRoot = container.firstElementChild as HTMLElement;
+
+    const satomaButton = screen.getByRole("button", {
+      name: "Open Satoma Sans",
+    });
+    const fungusButton = screen.getByRole("button", { name: "Open Fungus" });
+    const budsButton = screen.getByRole("button", {
+      name: "Open Redmi Buds Bar",
+    });
+    expect(satomaButton).toBeVisible();
+    expect(fungusButton).toBeVisible();
+    expect(budsButton).toBeVisible();
+
+    // Stub bounding rects so marquee hit-testing can intersect Satoma and Fungus
+    vi.spyOn(satomaButton, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(20, 20, 80, 80),
+    );
+    vi.spyOn(fungusButton, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(20, 120, 80, 80),
+    );
+    vi.spyOn(budsButton, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(320, 320, 80, 80),
+    );
+
+    // Click+drag marquee across Satoma and Fungus
+    fireEvent.pointerDown(desktopRoot, { button: 0, clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(window, { clientX: 110, clientY: 210 });
+    expect(screen.getByTestId("desktop-marquee")).toBeVisible();
+    expect(satomaButton).toHaveAttribute("data-selected", "true");
+    expect(fungusButton).toHaveAttribute("data-selected", "true");
+    expect(budsButton).toHaveAttribute("data-selected", "false");
+    fireEvent.pointerUp(window);
+    expect(screen.queryByTestId("desktop-marquee")).not.toBeInTheDocument();
+
+    // Right-clicking one of the multi-selected icons shows multi-item actions
+    fireEvent.contextMenu(satomaButton, { clientX: 60, clientY: 60 });
+    expect(
+      screen.getByRole("menu", { name: "Desktop item actions" }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("menuitem", { name: "Open 2 Selected" }),
+    ).toBeVisible();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Copy 2 Links" }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(writeText).toHaveBeenCalledWith(
+      "https://satoma.robin.build\nhttps://fungus.build",
+    );
+
+    // Click empty desktop to clear selection
+    fireEvent.pointerDown(desktopRoot, {
+      button: 0,
+      clientX: 400,
+      clientY: 400,
+    });
+    fireEvent.pointerUp(window);
+    expect(satomaButton).toHaveAttribute("data-selected", "false");
+
+    // Right-click a single web shortcut -> Get Info + Open in New Tab
+    fireEvent.contextMenu(satomaButton, { clientX: 50, clientY: 50 });
+    fireEvent.click(screen.getByRole("menuitem", { name: "Get Info" }));
+    expect(
+      await screen.findByRole("dialog", { name: "Satoma Sans Info.txt" }),
+    ).toBeVisible();
+
+    // Right-click empty desktop -> Close All Windows + About robin.build + Sort
+    fireEvent.contextMenu(desktopRoot, { clientX: 300, clientY: 200 });
+    expect(screen.getByRole("menu", { name: "Desktop actions" })).toBeVisible();
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: "Close All Windows" }),
+    );
+    expect(
+      screen.queryByRole("dialog", { name: "Satoma Sans Info.txt" }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.contextMenu(desktopRoot, { clientX: 300, clientY: 200 });
+    fireEvent.click(screen.getByRole("menuitem", { name: "Sort Icons (A-Z)" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Sorted icons A-Z");
+
+    fireEvent.contextMenu(desktopRoot, { clientX: 300, clientY: 200 });
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: "About robin.build" }),
+    );
+    expect(
+      await screen.findByRole("dialog", { name: "About robin.build.txt" }),
+    ).toBeVisible();
+
+    // Ctrl+Click multi-selects without opening
+    fireEvent.click(budsButton, { ctrlKey: true });
+    expect(budsButton).toHaveAttribute("data-selected", "true");
+    await user.keyboard("{Escape}");
+  });
+
+  it("handles DesktopContextMenu keyboard navigation, dismissal, and selection", () => {
+    const onClose = vi.fn();
+    const onFirst = vi.fn();
+    const onSecond = vi.fn();
+
+    render(
+      <DesktopContextMenu
+        ariaLabel="Test menu"
+        position={{ x: 40, y: 40 }}
+        onClose={onClose}
+        entries={[
+          {
+            id: "first",
+            label: "First action",
+            icon: <span aria-hidden="true">*</span>,
+            shortcut: "⌘1",
+            onSelect: onFirst,
+          },
+          { id: "sep", type: "separator" },
+          {
+            id: "disabled",
+            label: "Disabled action",
+            disabled: true,
+            onSelect: vi.fn(),
+          },
+          {
+            id: "second",
+            label: "Second action",
+            onSelect: onSecond,
+          },
+        ]}
+      />,
+    );
+
+    const menu = screen.getByRole("menu", { name: "Test menu" });
+    const firstItem = screen.getByRole("menuitem", { name: /First action/ });
+    const secondItem = screen.getByRole("menuitem", { name: "Second action" });
+
+    // Right-click inside the menu is suppressed
+    const contextEvent = new MouseEvent("contextmenu", {
+      bubbles: true,
+      cancelable: true,
+    });
+    menu.dispatchEvent(contextEvent);
+    expect(contextEvent.defaultPrevented).toBe(true);
+
+    // Arrow keys cycle enabled menu items only (ArrowUp starts from the last item)
+    fireEvent.keyDown(window, { key: "ArrowUp" });
+    expect(secondItem).toHaveFocus();
+    secondItem.blur();
+    fireEvent.keyDown(window, { key: "ArrowDown" });
+    expect(firstItem).toHaveFocus();
+    fireEvent.keyDown(window, { key: "ArrowDown" });
+    expect(secondItem).toHaveFocus();
+    fireEvent.keyDown(window, { key: "ArrowUp" });
+    expect(firstItem).toHaveFocus();
+
+    // Pointer down inside menu does not dismiss it
+    fireEvent.pointerDown(firstItem);
+    expect(onClose).not.toHaveBeenCalled();
+
+    // Clicking an item closes menu and invokes handler
+    fireEvent.click(firstItem);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onFirst).toHaveBeenCalledTimes(1);
+
+    // Outside pointerdown, Escape, and resize all call onClose
+    fireEvent.pointerDown(document.body);
+    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent(window, new Event("resize"));
+    expect(onClose).toHaveBeenCalledTimes(4);
   });
 
   it("runs snake movement, scoring, pause, and restart controls", () => {

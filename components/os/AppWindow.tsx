@@ -3,6 +3,7 @@
 import { motion, useDragControls, useMotionValue } from "framer-motion";
 import { Minus, Plus, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import { Haptic } from "@/components/ui/haptic";
 import { cn } from "@/lib/utils";
 
 interface AppWindowProps {
@@ -25,11 +26,10 @@ interface AppWindowProps {
 }
 
 const MOBILE_BREAKPOINT_QUERY = "(max-width: 767px)";
-const MOBILE_WINDOW_GUTTER_PX = 24;
-const MOBILE_WINDOW_RESERVED_HEIGHT_PX = 132;
+const MOBILE_WINDOW_GUTTER_PX = 12;
+const MOBILE_WINDOW_RESERVED_HEIGHT_PX = 136;
 const MOBILE_WINDOW_TOP_PX = 48;
 const DESKTOP_DRAG_THRESHOLD_PX = 2;
-const MOBILE_DRAG_THRESHOLD_PX = 8;
 type ResizeHandle = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 
 const RESIZE_HANDLES = [
@@ -170,9 +170,9 @@ export function AppWindow({
     y.set(0);
   }, [isMobile, x, y]);
 
-  const canDrag = !maximized;
-  const mobileWindowWidth = `min(${size.width}px, calc(100vw - ${MOBILE_WINDOW_GUTTER_PX}px))`;
-  const mobileWindowHeight = `min(${size.height}px, calc(100dvh - ${MOBILE_WINDOW_RESERVED_HEIGHT_PX}px))`;
+  const canDrag = !maximized && !isMobile;
+  const mobileWindowWidth = `calc(100vw - ${MOBILE_WINDOW_GUTTER_PX}px)`;
+  const mobileWindowHeight = `calc(100dvh - ${MOBILE_WINDOW_RESERVED_HEIGHT_PX}px - env(safe-area-inset-bottom, 0px))`;
 
   /**
    * Starts dragging from titlebar while ignoring window controls.
@@ -185,9 +185,7 @@ export function AppWindow({
     if (target?.closest("[data-window-control='true']")) return;
 
     controls.start(event, {
-      distanceThreshold: isMobile
-        ? MOBILE_DRAG_THRESHOLD_PX
-        : DESKTOP_DRAG_THRESHOLD_PX,
+      distanceThreshold: DESKTOP_DRAG_THRESHOLD_PX,
     });
   };
 
@@ -255,6 +253,7 @@ export function AppWindow({
               aria-hidden
               className="absolute h-2.5 w-2.5 text-black/70 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
             />
+            <Haptic />
           </button>
           <button
             type="button"
@@ -271,6 +270,7 @@ export function AppWindow({
               aria-hidden
               className="absolute h-2.5 w-2.5 text-black/70 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
             />
+            <Haptic />
           </button>
           <button
             type="button"
@@ -292,6 +292,7 @@ export function AppWindow({
               aria-hidden
               className="absolute h-2.5 w-2.5 text-black/70 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
             />
+            <Haptic />
           </button>
         </div>
         <div
@@ -308,8 +309,8 @@ export function AppWindow({
       {/* Body */}
       <div
         className={cn(
-          // Let the body take remaining space under the titlebar.
-          "flex flex-1 min-h-0 flex-col overflow-hidden",
+          // Let the body take remaining space under the titlebar and allow text selection inside apps.
+          "flex min-h-0 flex-1 flex-col overflow-hidden select-text",
           bodyClassName,
         )}
       >

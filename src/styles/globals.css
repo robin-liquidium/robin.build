@@ -1,13 +1,259 @@
-@import "@fontsource/geist-sans/400.css";
-@import "@fontsource/geist-sans/500.css";
-@import "@fontsource/geist-sans/600.css";
-@import "@fontsource/geist-sans/700.css";
 @import "@fontsource/geist-mono/400.css";
 @import "@fontsource/geist-mono/500.css";
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "@blocknote/core/fonts/inter.css";
 @import "@blocknote/shadcn/style.css";
+
+/* Satoma Sans 0.303 split webfont (Latin core + on-demand extended Latin).
+   URLs carry ?v=0.303 because /fonts/* is cached as immutable; bump on upgrade. */
+@font-face {
+  font-family: "Satoma Sans Fallback";
+  src: local("Arial"), local("ArialMT");
+  font-weight: 100 500;
+  size-adjust: 95.79%;
+  ascent-override: 99.17%;
+  descent-override: 26.1%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Satoma Sans Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 600 900;
+  size-adjust: 90.48%;
+  ascent-override: 104.99%;
+  descent-override: 27.63%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Satoma Sans";
+  src: url("/fonts/satoma-sans-400-latin.woff2?v=0.303") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC,
+    U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030,
+    U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Satoma Sans";
+  src: url("/fonts/satoma-sans-400-latin-ext.woff2?v=0.303") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0100-0125, U+0128-0130, U+0134-0137, U+0139-0148, U+014A-0151,
+    U+0154-0165, U+0168-017E, U+018F, U+0192, U+01CD-01CE, U+01E6-01EB,
+    U+01FC-01FD, U+0218-021B, U+0232-0233, U+0259, U+02C7, U+02D8-02D9, U+02DB,
+    U+02DD, U+0394, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1EBC-1EBD,
+    U+1EF2-1EF3, U+1EF8-1EF9, U+2074, U+20A8, U+20B9-20BA, U+20BD, U+2113,
+    U+2126, U+212E, U+2202, U+2206, U+220F, U+2211, U+2215, U+221A, U+221E,
+    U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+A732, U+FB01;
+}
+
+@font-face {
+  font-family: "Satoma Sans";
+  src: url("/fonts/satoma-sans-500-latin.woff2?v=0.303") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC,
+    U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030,
+    U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Satoma Sans";
+  src: url("/fonts/satoma-sans-500-latin-ext.woff2?v=0.303") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0100-0125, U+0128-0130, U+0134-0137, U+0139-0148, U+014A-0151,
+    U+0154-0165, U+0168-017E, U+018F, U+0192, U+01CD-01CE, U+01E6-01EB,
+    U+01FC-01FD, U+0218-021B, U+0232-0233, U+0259, U+02C7, U+02D8-02D9, U+02DB,
+    U+02DD, U+0394, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1EBC-1EBD,
+    U+1EF2-1EF3, U+1EF8-1EF9, U+2074, U+20A8, U+20B9-20BA, U+20BD, U+2113,
+    U+2126, U+212E, U+2202, U+2206, U+220F, U+2211, U+2215, U+221A, U+221E,
+    U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+A732, U+FB01;
+}
+
+@font-face {
+  font-family: "Satoma Sans";
+  src: url("/fonts/satoma-sans-600-latin.woff2?v=0.303") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC,
+    U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030,
+    U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Satoma Sans";
+  src: url("/fonts/satoma-sans-600-latin-ext.woff2?v=0.303") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0100-0125, U+0128-0130, U+0134-0137, U+0139-0148, U+014A-0151,
+    U+0154-0165, U+0168-017E, U+018F, U+0192, U+01CD-01CE, U+01E6-01EB,
+    U+01FC-01FD, U+0218-021B, U+0232-0233, U+0259, U+02C7, U+02D8-02D9, U+02DB,
+    U+02DD, U+0394, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1EBC-1EBD,
+    U+1EF2-1EF3, U+1EF8-1EF9, U+2074, U+20A8, U+20B9-20BA, U+20BD, U+2113,
+    U+2126, U+212E, U+2202, U+2206, U+220F, U+2211, U+2215, U+221A, U+221E,
+    U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+A732, U+FB01;
+}
+
+@font-face {
+  font-family: "Satoma Sans";
+  src: url("/fonts/satoma-sans-700-latin.woff2?v=0.303") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC,
+    U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030,
+    U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Satoma Sans";
+  src: url("/fonts/satoma-sans-700-latin-ext.woff2?v=0.303") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0100-0125, U+0128-0130, U+0134-0137, U+0139-0148, U+014A-0151,
+    U+0154-0165, U+0168-017E, U+018F, U+0192, U+01CD-01CE, U+01E6-01EB,
+    U+01FC-01FD, U+0218-021B, U+0232-0233, U+0259, U+02C7, U+02D8-02D9, U+02DB,
+    U+02DD, U+0394, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1EBC-1EBD,
+    U+1EF2-1EF3, U+1EF8-1EF9, U+2074, U+20A8, U+20B9-20BA, U+20BD, U+2113,
+    U+2126, U+212E, U+2202, U+2206, U+220F, U+2211, U+2215, U+221A, U+221E,
+    U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+A732, U+FB01;
+}
+
+@font-face {
+  font-family: "Satoma Sans";
+  src: url("/fonts/satoma-sans-400-italic-latin.woff2?v=0.303") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range:
+    U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC,
+    U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030,
+    U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Satoma Sans";
+  src: url("/fonts/satoma-sans-400-italic-latin-ext.woff2?v=0.303")
+    format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range:
+    U+0100-0125, U+0128-0130, U+0134-0137, U+0139-0148, U+014A-0151,
+    U+0154-0165, U+0168-017E, U+018F, U+0192, U+01CD-01CE, U+01E6-01EB,
+    U+01FC-01FD, U+0218-021B, U+0232-0233, U+0259, U+02C7, U+02D8-02D9, U+02DB,
+    U+02DD, U+0394, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1EBC-1EBD,
+    U+1EF2-1EF3, U+1EF8-1EF9, U+2074, U+20A8, U+20B9-20BA, U+20BD, U+2113,
+    U+2126, U+212E, U+2202, U+2206, U+220F, U+2211, U+2215, U+221A, U+221E,
+    U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+A732, U+FB01;
+}
+
+@font-face {
+  font-family: "Satoma Sans";
+  src: url("/fonts/satoma-sans-500-italic-latin.woff2?v=0.303") format("woff2");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+  unicode-range:
+    U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC,
+    U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030,
+    U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Satoma Sans";
+  src: url("/fonts/satoma-sans-500-italic-latin-ext.woff2?v=0.303")
+    format("woff2");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+  unicode-range:
+    U+0100-0125, U+0128-0130, U+0134-0137, U+0139-0148, U+014A-0151,
+    U+0154-0165, U+0168-017E, U+018F, U+0192, U+01CD-01CE, U+01E6-01EB,
+    U+01FC-01FD, U+0218-021B, U+0232-0233, U+0259, U+02C7, U+02D8-02D9, U+02DB,
+    U+02DD, U+0394, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1EBC-1EBD,
+    U+1EF2-1EF3, U+1EF8-1EF9, U+2074, U+20A8, U+20B9-20BA, U+20BD, U+2113,
+    U+2126, U+212E, U+2202, U+2206, U+220F, U+2211, U+2215, U+221A, U+221E,
+    U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+A732, U+FB01;
+}
+
+@font-face {
+  font-family: "Satoma Sans";
+  src: url("/fonts/satoma-sans-600-italic-latin.woff2?v=0.303") format("woff2");
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+  unicode-range:
+    U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC,
+    U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030,
+    U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Satoma Sans";
+  src: url("/fonts/satoma-sans-600-italic-latin-ext.woff2?v=0.303")
+    format("woff2");
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+  unicode-range:
+    U+0100-0125, U+0128-0130, U+0134-0137, U+0139-0148, U+014A-0151,
+    U+0154-0165, U+0168-017E, U+018F, U+0192, U+01CD-01CE, U+01E6-01EB,
+    U+01FC-01FD, U+0218-021B, U+0232-0233, U+0259, U+02C7, U+02D8-02D9, U+02DB,
+    U+02DD, U+0394, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1EBC-1EBD,
+    U+1EF2-1EF3, U+1EF8-1EF9, U+2074, U+20A8, U+20B9-20BA, U+20BD, U+2113,
+    U+2126, U+212E, U+2202, U+2206, U+220F, U+2211, U+2215, U+221A, U+221E,
+    U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+A732, U+FB01;
+}
+
+@font-face {
+  font-family: "Satoma Sans";
+  src: url("/fonts/satoma-sans-700-italic-latin.woff2?v=0.303") format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+  unicode-range:
+    U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC,
+    U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030,
+    U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Satoma Sans";
+  src: url("/fonts/satoma-sans-700-italic-latin-ext.woff2?v=0.303")
+    format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+  unicode-range:
+    U+0100-0125, U+0128-0130, U+0134-0137, U+0139-0148, U+014A-0151,
+    U+0154-0165, U+0168-017E, U+018F, U+0192, U+01CD-01CE, U+01E6-01EB,
+    U+01FC-01FD, U+0218-021B, U+0232-0233, U+0259, U+02C7, U+02D8-02D9, U+02DB,
+    U+02DD, U+0394, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1EBC-1EBD,
+    U+1EF2-1EF3, U+1EF8-1EF9, U+2074, U+20A8, U+20B9-20BA, U+20BD, U+2113,
+    U+2126, U+212E, U+2202, U+2206, U+220F, U+2211, U+2215, U+221A, U+221E,
+    U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+A732, U+FB01;
+}
 
 /* Ensure Tailwind picks up classes used by @blocknote/shadcn */
 @source "../../node_modules/@blocknote/shadcn/**/*.{js,ts,jsx,tsx}";
@@ -17,6 +263,7 @@
   /* Remove grey card background and rounding */
   --bn-colors-editor-background: transparent;
   --bn-border-radius: 0px;
+  --bn-font-family: var(--font-sans);
   font-size: 0.92rem; /* slightly smaller overall scale */
 }
 
@@ -33,6 +280,7 @@
 
 /* Slightly smaller base text size */
 .bn-default-styles {
+  font-family: var(--font-sans);
   font-size: 14px; /* was 16px */
 }
 
@@ -90,7 +338,8 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
-  --font-sans: Geist, ui-sans-serif, sans-serif, system-ui;
+  --font-sans:
+    "Satoma Sans", "Satoma Sans Fallback", ui-sans-serif, sans-serif, system-ui;
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
   --radius: 1rem;
@@ -143,7 +392,8 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(0.275 0 0);
   --sidebar-ring: oklch(0.439 0 0);
-  --font-sans: Geist, ui-sans-serif, sans-serif, system-ui;
+  --font-sans:
+    "Satoma Sans", "Satoma Sans Fallback", ui-sans-serif, sans-serif, system-ui;
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
   --radius: 1rem;
@@ -219,7 +469,15 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background font-sans text-foreground;
+    letter-spacing: 0;
+  }
+  button,
+  a,
+  [role="button"],
+  [role="menuitem"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 }
 

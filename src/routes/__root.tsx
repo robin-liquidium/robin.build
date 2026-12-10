@@ -36,7 +36,7 @@ export const Route = createRootRoute({
       {
         name: "viewport",
         content:
-          "width=device-width, initial-scale=1, interactive-widget=resizes-content",
+          "width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content",
       },
       { title: SITE_TITLE },
       { name: "description", content: SITE_DESCRIPTION },
@@ -46,6 +46,13 @@ export const Route = createRootRoute({
       { name: "color-scheme", content: "light dark" },
     ],
     links: [
+      {
+        rel: "preload",
+        href: "/fonts/satoma-sans-400-latin.woff2?v=0.303",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
       { rel: "manifest", href: "/manifest.json" },
       { rel: "icon", href: "/favicon.ico" },
       { rel: "apple-touch-icon", href: "/apple-icon.png" },

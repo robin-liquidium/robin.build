@@ -10,6 +10,7 @@ import {
   TypingAnimation,
   useTerminalSequenceItem,
 } from "@/components/magicui/terminal";
+import { Haptic } from "@/components/ui/haptic";
 
 const TERMINAL_NAME_INPUT_ID = "terminal-name-input";
 type InitialDesktopApp = "blog";
@@ -38,14 +39,20 @@ function useDesktopScrollLock(isLocked: boolean) {
     if (isLocked) {
       htmlStyle.overflow = "hidden";
       bodyStyle.overflow = "hidden";
+      htmlStyle.overscrollBehavior = "none";
+      bodyStyle.overscrollBehavior = "none";
     } else {
       htmlStyle.overflow = "";
       bodyStyle.overflow = "";
+      htmlStyle.overscrollBehavior = "";
+      bodyStyle.overscrollBehavior = "";
     }
 
     return () => {
       htmlStyle.overflow = "";
       bodyStyle.overflow = "";
+      htmlStyle.overscrollBehavior = "";
+      bodyStyle.overscrollBehavior = "";
     };
   }, [isLocked]);
 }
@@ -180,23 +187,25 @@ export function HomeScreen({ initialApp, initialBlogSlug }: HomeScreenProps) {
         <div className="fixed inset-x-0 bottom-5 z-20 mx-auto flex w-fit items-center gap-2">
           <button
             type="button"
-            className="rounded-md px-3 py-2 font-mono text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+            className="relative rounded-md px-3 py-2 font-mono text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
             onClick={() => launchDesktop(undefined, true)}
             onKeyDown={(event) => {
               if (event.key === "Enter") event.stopPropagation();
             }}
           >
             Skip
+            <Haptic />
           </button>
           <button
             type="button"
-            className="rounded-md px-3 py-2 font-mono text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+            className="relative rounded-md px-3 py-2 font-mono text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
             onClick={() => launchDesktop("blog")}
             onKeyDown={(event) => {
               if (event.key === "Enter") event.stopPropagation();
             }}
           >
             Blog
+            <Haptic />
           </button>
         </div>
       )}

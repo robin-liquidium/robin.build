@@ -4,6 +4,7 @@ import { Maximize2, Minimize2, Power } from "lucide-react";
 import { type KeyboardEvent, useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Calendar } from "@/components/ui/calendar";
+import { Haptic } from "@/components/ui/haptic";
 import { SlidingNumber } from "@/components/ui/sliding-number";
 
 const HOME_ROUTE = "/";
@@ -131,7 +132,7 @@ export default function StatusBar() {
       >
         <button
           type="button"
-          className="inline-flex min-h-10 items-center sm:min-h-0"
+          className="relative inline-flex min-h-10 items-center sm:min-h-0"
           aria-label="Open calendar"
           onClick={() => {
             setCalendarOpen((v) => !v);
@@ -139,6 +140,7 @@ export default function StatusBar() {
           }}
         >
           {date}
+          <Haptic kind="selection" />
         </button>
       </Badge>
       <Badge
@@ -148,7 +150,7 @@ export default function StatusBar() {
       >
         <button
           type="button"
-          className="inline-flex min-h-10 items-center sm:min-h-0"
+          className="relative inline-flex min-h-10 items-center sm:min-h-0"
           aria-label="Open clock"
           onClick={() => {
             setClockOpen((v) => !v);
@@ -163,6 +165,7 @@ export default function StatusBar() {
             <SlidingNumber value={seconds} padStart />
             <span className="ml-1 text-muted-foreground">{ampm}</span>
           </span>
+          <Haptic kind="selection" />
         </button>
       </Badge>
       {/* Power button: hard navigate to landing to reset state */}
@@ -170,21 +173,23 @@ export default function StatusBar() {
         type="button"
         aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
         onClick={toggleFullscreen}
-        className="pointer-events-auto inline-flex h-10 w-10 items-center justify-center rounded-md border border-border bg-background/70 text-foreground shadow-sm transition-colors hover:bg-foreground/10 sm:h-7 sm:w-7"
+        className="pointer-events-auto relative inline-flex h-10 w-10 items-center justify-center rounded-md border border-border bg-background/70 text-foreground shadow-sm transition-colors hover:bg-foreground/10 sm:h-7 sm:w-7"
       >
         {isFullscreen ? (
           <Minimize2 className="h-5 w-5 sm:h-4 sm:w-4" />
         ) : (
           <Maximize2 className="h-5 w-5 sm:h-4 sm:w-4" />
         )}
+        <Haptic />
       </button>
       <button
         type="button"
         aria-label="Go to home"
         onClick={() => navigateHome()}
-        className="pointer-events-auto inline-flex h-10 w-10 items-center justify-center rounded-md border border-border bg-background/70 text-foreground shadow-sm transition-colors hover:bg-foreground/10 sm:h-7 sm:w-7"
+        className="pointer-events-auto relative inline-flex h-10 w-10 items-center justify-center rounded-md border border-border bg-background/70 text-foreground shadow-sm transition-colors hover:bg-foreground/10 sm:h-7 sm:w-7"
       >
         <Power className="h-5 w-5 sm:h-4 sm:w-4" />
+        <Haptic />
       </button>
       {calendarOpen ? (
         <div
