@@ -195,11 +195,12 @@ export function AppWindow({
   return (
     <motion.div
       role="dialog"
+      tabIndex={-1}
       aria-labelledby={labelId}
       className={cn(
         // Make the window a flex column so the body can flex and
         // the titlebar height doesn't cause the content to overflow/cut off.
-        "mx-auto rounded-2xl border border-border bg-background shadow-xl overflow-hidden",
+        "mx-auto rounded-2xl border border-border bg-background shadow-xl overflow-hidden focus:outline-none",
         "fixed flex h-full flex-col",
         maximized
           ? isMobile
@@ -222,6 +223,7 @@ export function AppWindow({
             ? {
                 top: mobileWindowTop,
                 width: mobileWindowWidth,
+                maxWidth: initialWidth,
                 height: mobileWindowHeight,
                 x,
                 y,

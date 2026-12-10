@@ -219,9 +219,13 @@ export function Desktop({
   const openSnake = useCallback(() => setSnakeOpen(true), []);
   const closeSnake = useCallback(() => setSnakeOpen(false), []);
   // Z-order management for windows (declare early so callbacks can depend on it)
+  const keyboardSurfaceRef = useRef<"desktop" | "window">(
+    initialApp ? "window" : "desktop",
+  );
   const [, setZCounter] = useState(20);
   const [zMap, setZMap] = useState<Record<string, number>>({});
   const bringToFront = useCallback((key: string) => {
+    keyboardSurfaceRef.current = "window";
     setZCounter((z) => {
       const next = z + 1;
       setZMap((m) => ({ ...m, [key]: next }));
@@ -702,6 +706,7 @@ export function Desktop({
 
   const handleShortcutClick = useCallback(
     (item: DesktopItem, event: ReactMouseEvent<HTMLButtonElement>) => {
+      keyboardSurfaceRef.current = "desktop";
       setContextMenu(null);
 
       if (event.metaKey || event.ctrlKey) {
@@ -742,6 +747,7 @@ export function Desktop({
     (item: DesktopItem, event: ReactMouseEvent<HTMLButtonElement>) => {
       event.preventDefault();
       event.stopPropagation();
+      keyboardSurfaceRef.current = "desktop";
       if (!selectedIdSet.has(item.id)) {
         setSelectedIds([item.id]);
       }
@@ -766,6 +772,7 @@ export function Desktop({
       }
 
       event.preventDefault();
+      keyboardSurfaceRef.current = "desktop";
       setContextMenu({
         kind: "desktop",
         position: { x: event.clientX, y: event.clientY },
@@ -782,6 +789,7 @@ export function Desktop({
         return;
       }
 
+      keyboardSurfaceRef.current = "desktop";
       setContextMenu(null);
       dragCleanupRef.current?.();
 
@@ -846,7 +854,10 @@ export function Desktop({
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
+      const windowOwnsKeyboard =
+        openWindowCount > 0 && keyboardSurfaceRef.current === "window";
       const insideEditableOrWindow = Boolean(
+        windowOwnsKeyboard ||
         target?.isContentEditable ||
         target?.closest(
           "input, textarea, select, [data-desktop-window='true']",
@@ -896,7 +907,13 @@ export function Desktop({
 
     window.addEventListener("keydown", handleKeyDown, true);
     return () => window.removeEventListener("keydown", handleKeyDown, true);
-  }, [contextMenu, openSelectedItems, selectedIds, sortedDesktopItems]);
+  }, [
+    contextMenu,
+    openSelectedItems,
+    openWindowCount,
+    selectedIds,
+    sortedDesktopItems,
+  ]);
 
   const cycleSortOrder = useCallback(() => {
     setSortOrder((current) => {

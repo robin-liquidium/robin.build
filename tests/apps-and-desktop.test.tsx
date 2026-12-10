@@ -418,11 +418,19 @@ describe("AppWindow and status bar", () => {
   it("uses mobile window sizing when matchMedia matches", () => {
     setMobileViewport(true);
 
-    render(<AppWindow title="Mobile Window">Mobile body</AppWindow>);
+    render(
+      <AppWindow title="Mobile Window" initialWidth={360}>
+        Mobile body
+      </AppWindow>,
+    );
 
-    expect(screen.getByRole("dialog", { name: "Mobile Window" })).toHaveStyle({
+    const mobileDialog = screen.getByRole("dialog", { name: "Mobile Window" });
+    expect(mobileDialog).toHaveAttribute("tabindex", "-1");
+    expect(mobileDialog).toHaveStyle({
       top: "calc(48px + env(safe-area-inset-top, 0px))",
+      "max-width": "360px",
     });
+    expect(mobileDialog.style.width).toBe("calc(100vw - 12px)");
     expect(
       document.querySelector(".cursor-nwse-resize"),
     ).not.toBeInTheDocument();
@@ -758,9 +766,43 @@ describe("Desktop and Snake app", () => {
       await screen.findByRole("dialog", { name: "About robin.build.txt" }),
     ).toBeVisible();
 
+    // While a reader window owns keyboard interaction, Cmd/Ctrl+A does not hijack text selection
+    satomaButton.focus();
+    const selectAllInReader = new KeyboardEvent("keydown", {
+      key: "a",
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    act(() => {
+      document.body.dispatchEvent(selectAllInReader);
+    });
+    expect(selectAllInReader.defaultPrevented).toBe(false);
+    expect(budsButton).toHaveAttribute("data-selected", "false");
+
+    // Clicking back on the desktop restores desktop Cmd/Ctrl+A selection
+    fireEvent.pointerDown(desktopRoot, {
+      button: 0,
+      clientX: 400,
+      clientY: 400,
+    });
+    fireEvent.pointerUp(window);
+    const selectAllOnDesktop = new KeyboardEvent("keydown", {
+      key: "a",
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    act(() => {
+      document.body.dispatchEvent(selectAllOnDesktop);
+    });
+    expect(selectAllOnDesktop.defaultPrevented).toBe(true);
+    expect(satomaButton).toHaveAttribute("data-selected", "true");
+    expect(budsButton).toHaveAttribute("data-selected", "true");
+
     // Ctrl+Click multi-selects without opening
     fireEvent.click(budsButton, { ctrlKey: true });
-    expect(budsButton).toHaveAttribute("data-selected", "true");
+    expect(budsButton).toHaveAttribute("data-selected", "false");
     await user.keyboard("{Escape}");
   });
 
