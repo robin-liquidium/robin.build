@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Haptic } from "@/components/ui/haptic";
 import { cn } from "@/lib/utils";
 
 interface SnakeAppProps {
@@ -203,10 +204,11 @@ export default function SnakeApp({ className }: SnakeAppProps) {
           <span>Space: Pause</span>
           <button
             type="button"
-            className="ml-2 rounded-md border border-border/70 px-2 py-0.5 text-xs hover:bg-foreground/10"
+            className="relative ml-2 rounded-md border border-border/70 px-2 py-0.5 text-xs hover:bg-foreground/10"
             onClick={restart}
           >
             Restart
+            <Haptic />
           </button>
         </div>
       </div>

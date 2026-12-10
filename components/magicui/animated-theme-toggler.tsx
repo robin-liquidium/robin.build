@@ -3,6 +3,7 @@
 import { Moon, SunDim } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { Haptic } from "@/components/ui/haptic";
 import { cn } from "@/lib/utils";
 
 type props = {
@@ -60,9 +61,10 @@ export const AnimatedThemeToggler = ({ className }: props) => {
       type="button"
       ref={buttonRef}
       onClick={changeTheme}
-      className={cn(className)}
+      className={cn("relative", className)}
     >
       {isDarkMode ? <SunDim /> : <Moon />}
+      <Haptic kind="selection" />
     </button>
   );
 };

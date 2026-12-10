@@ -103,6 +103,12 @@ export const FEATURED_PROJECTS = [
     summary: "Governance and LIQ token ecosystem for Liquidium.",
   },
   {
+    name: "Fungus Inc.",
+    href: "https://fungus.build",
+    summary:
+      "Product engineering, Bitcoin and cross-chain protocol development, and technical consulting.",
+  },
+  {
     name: "Dayline",
     href: "https://dayline.robin.build",
     summary: "Independent macOS app built by Robin.",
@@ -120,7 +126,8 @@ export const FEATURED_PROJECTS = [
   {
     name: "Satoma Sans",
     href: "https://satoma.robin.build",
-    summary: "Custom open typeface family.",
+    summary:
+      "Open-source geometric sans-serif typeface in nine weights with native italics.",
   },
 ] as const;
 

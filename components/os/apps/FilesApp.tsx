@@ -16,6 +16,7 @@ import {
   StickyNote,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Haptic } from "@/components/ui/haptic";
 import { type TreeNode, TreeView } from "@/components/ui/tree-view";
 import {
   DESKTOP_README_CONTENT,
@@ -441,14 +442,14 @@ export function FilesApp({
         </div>
 
         {/* Mobile list */}
-        <div className="flex-1 overflow-auto p-2 md:hidden">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-2 touch-pan-y [-webkit-overflow-scrolling:touch] md:hidden">
           <div className="space-y-1">
             {items.map((entry) => (
               <button
                 key={entry.name}
                 type="button"
                 onClick={() => handleOpen(entry)}
-                className="flex w-full items-center gap-2 rounded-md border border-border/70 px-2 py-2 text-left transition-colors hover:bg-accent/40"
+                className="relative flex w-full items-center gap-2 rounded-md border border-border/70 px-2 py-2 text-left transition-colors hover:bg-accent/40"
               >
                 <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center text-muted-foreground">
                   {entry.icon}
@@ -461,13 +462,14 @@ export function FilesApp({
                     {entry.type} • {entry.modified}
                   </span>
                 </span>
+                <Haptic />
               </button>
             ))}
           </div>
         </div>
 
         {/* Desktop table */}
-        <div className="hidden flex-1 overflow-auto p-3 md:block">
+        <div className="hidden min-h-0 flex-1 overflow-auto overscroll-y-contain p-3 md:block">
           <table className="w-full border-separate border-spacing-y-2 text-sm">
             <thead className="sticky top-0 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
               <tr className="text-muted-foreground">

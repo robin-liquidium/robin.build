@@ -102,6 +102,7 @@ vi.mock("framer-motion", () => ({
   motion: {
     button: createMotionElement("button"),
     div: createMotionElement("div"),
+    span: createMotionElement("span"),
   },
   useDragControls: () => ({
     start: vi.fn(),
@@ -289,6 +290,7 @@ function createTestCanvasContext(): CanvasRenderingContext2D {
     moveTo: vi.fn(),
     putImageData: vi.fn(),
     scale: vi.fn(),
+    setTransform: vi.fn(),
     stroke: vi.fn(),
   } as unknown as CanvasRenderingContext2D;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Haptic } from "@/components/ui/haptic";
 import { cn } from "@/lib/utils";
 
 interface CalculatorAppProps {
@@ -20,7 +21,7 @@ export function CalculatorApp({ className }: CalculatorAppProps) {
       key={label}
       onClick={opts?.onClick}
       className={cn(
-        "grid place-items-center rounded-full text-lg font-medium shadow-sm",
+        "relative grid place-items-center rounded-full text-lg font-medium shadow-sm",
         "bg-secondary/60 hover:bg-secondary transition-colors w-full",
         opts?.span ? "h-full" : "aspect-square",
         opts?.variant === "op" &&
@@ -32,50 +33,55 @@ export function CalculatorApp({ className }: CalculatorAppProps) {
       )}
     >
       {label}
+      <Haptic />
     </button>
   );
 
   return (
-    <div className={cn("flex h-full flex-col", className)}>
-      {/* Display */}
-      <div className="flex items-end justify-end px-5 pt-6 pb-4 min-h-28 sm:min-h-32">
-        <div className="text-right">
-          <div className="text-xs text-muted-foreground h-4">
-            {state.prev !== null && state.op
-              ? `${state.prev} ${state.op}`
-              : "\u00A0"}
-          </div>
-          <div className="text-5xl sm:text-6xl font-semibold tabular-nums leading-none">
-            {state.display}
+    <div
+      className={cn("flex h-full min-h-0 flex-col overflow-y-auto", className)}
+    >
+      <div className="mx-auto flex w-full max-w-[360px] flex-1 flex-col">
+        {/* Display */}
+        <div className="flex items-end justify-end px-5 pt-6 pb-4 min-h-28 sm:min-h-32">
+          <div className="text-right">
+            <div className="text-xs text-muted-foreground h-4">
+              {state.prev !== null && state.op
+                ? `${state.prev} ${state.op}`
+                : "\u00A0"}
+            </div>
+            <div className="text-5xl sm:text-6xl font-semibold tabular-nums leading-none">
+              {state.display}
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Keys */}
-      <div className="grid grid-cols-4 gap-3 p-4 pb-6">
-        {key("AC", { variant: "util", onClick: state.clear })}
-        {key("DEL", { variant: "util", onClick: state.backspace })}
-        {key("±", { variant: "util", onClick: state.toggleSign })}
-        {key("÷", { variant: "op", onClick: () => state.setOp("/") })}
+        {/* Keys */}
+        <div className="grid grid-cols-4 gap-3 p-4 pb-6">
+          {key("AC", { variant: "util", onClick: state.clear })}
+          {key("DEL", { variant: "util", onClick: state.backspace })}
+          {key("±", { variant: "util", onClick: state.toggleSign })}
+          {key("÷", { variant: "op", onClick: () => state.setOp("/") })}
 
-        {key("7", { onClick: () => state.digit("7") })}
-        {key("8", { onClick: () => state.digit("8") })}
-        {key("9", { onClick: () => state.digit("9") })}
-        {key("×", { variant: "op", onClick: () => state.setOp("*") })}
+          {key("7", { onClick: () => state.digit("7") })}
+          {key("8", { onClick: () => state.digit("8") })}
+          {key("9", { onClick: () => state.digit("9") })}
+          {key("×", { variant: "op", onClick: () => state.setOp("*") })}
 
-        {key("4", { onClick: () => state.digit("4") })}
-        {key("5", { onClick: () => state.digit("5") })}
-        {key("6", { onClick: () => state.digit("6") })}
-        {key("−", { variant: "op", onClick: () => state.setOp("-") })}
+          {key("4", { onClick: () => state.digit("4") })}
+          {key("5", { onClick: () => state.digit("5") })}
+          {key("6", { onClick: () => state.digit("6") })}
+          {key("−", { variant: "op", onClick: () => state.setOp("-") })}
 
-        {key("1", { onClick: () => state.digit("1") })}
-        {key("2", { onClick: () => state.digit("2") })}
-        {key("3", { onClick: () => state.digit("3") })}
-        {key("+", { variant: "op", onClick: () => state.setOp("+") })}
+          {key("1", { onClick: () => state.digit("1") })}
+          {key("2", { onClick: () => state.digit("2") })}
+          {key("3", { onClick: () => state.digit("3") })}
+          {key("+", { variant: "op", onClick: () => state.setOp("+") })}
 
-        {key("0", { onClick: () => state.digit("0") })}
-        {key(".", { onClick: state.dot })}
-        {key("=", { variant: "op", onClick: state.equals, span: 2 })}
+          {key("0", { onClick: () => state.digit("0") })}
+          {key(".", { onClick: state.dot })}
+          {key("=", { variant: "op", onClick: state.equals, span: 2 })}
+        </div>
       </div>
     </div>
   );

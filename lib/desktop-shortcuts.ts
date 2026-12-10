@@ -10,6 +10,27 @@ export const PROJECT_WEB_SHORTCUTS = [
     iconSrc: "https://dayline.robin.build/images/icon-256.webp",
   },
   {
+    id: "satoma-sans",
+    name: "Satoma Sans",
+    host: "satoma.robin.build",
+    href: "https://satoma.robin.build",
+    iconSrc: "/images/project-icons/satoma_sans_icon.svg",
+  },
+  {
+    id: "redmi-buds-bar",
+    name: "Redmi Buds Bar",
+    host: "buds.robin.build",
+    href: "https://buds.robin.build",
+    iconSrc: "/images/project-icons/redmi_buds_bar_icon.png",
+  },
+  {
+    id: "fungus",
+    name: "Fungus",
+    host: "fungus.build",
+    href: "https://fungus.build",
+    iconSrc: "/images/project-icons/fungus_icon.svg",
+  },
+  {
     id: "runesswap",
     name: "RunesSwap",
     host: "runesswap.app",
@@ -79,6 +100,7 @@ Welcome. This is your mini web OS workspace.
 
 Quick Start
 - Click desktop icons to open apps, links, and files.
+- Drag on empty desktop space to select multiple icons, or right-click for desktop and item actions.
 - Open Blog for educational notes with shareable URLs.
 - Drag windows from the top bar.
 - Use yellow to minimize and red to close a window.
@@ -92,6 +114,9 @@ Finder (Files App)
 
 Pinned Project Shortcuts
 - dayline.robin.build
+- satoma.robin.build
+- buds.robin.build
+- fungus.build
 - runesswap.app
 - bitcoinpuppets.community
 - liquidium.fi
@@ -99,6 +124,16 @@ Pinned Project Shortcuts
 - liquidium.org
 
 Blog
+- /blog/ios-27-web-haptics
+- /blog/ios-safari-keyboard-bottom-drawers
+- /blog/progressive-glass-blur-mobile-tab-bar
+- /blog/browser-ios-pwa-push-notifications
+- /blog/mobile-web-lag-hidden-frame-thieves
+- /blog/button-micro-physics-no-flicker
+- /blog/zero-cls-self-hosted-webfonts
+- /blog/static-ast-tests-for-ui-invariants
+- /blog/satoma-sans-open-source-typeface
+- /blog/building-dayline-macos-menu-bar
 - /blog/fix-codex-cli-colors-ssh-ghostty
 - /blog
 `;
