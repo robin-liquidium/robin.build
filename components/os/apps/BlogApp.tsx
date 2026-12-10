@@ -219,7 +219,7 @@ export default function BlogApp({ className, initialSlug }: BlogAppProps) {
 
       <article
         ref={articleRef}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-4 pb-10 touch-pan-y select-text [-webkit-overflow-scrolling:touch] sm:p-6"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-4 pb-10 select-text [-webkit-overflow-scrolling:touch] sm:p-6"
       >
         <header className="border-b border-border pb-5">
           <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">

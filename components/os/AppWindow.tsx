@@ -28,6 +28,7 @@ interface AppWindowProps {
 const MOBILE_BREAKPOINT_QUERY = "(max-width: 767px)";
 const MOBILE_WINDOW_GUTTER_PX = 12;
 const MOBILE_WINDOW_RESERVED_HEIGHT_PX = 136;
+const MOBILE_MAXIMIZED_BOTTOM_RESERVE_PX = 88;
 const MOBILE_WINDOW_TOP_PX = 48;
 const DESKTOP_DRAG_THRESHOLD_PX = 2;
 type ResizeHandle = "top-left" | "top-right" | "bottom-left" | "bottom-right";
@@ -171,8 +172,10 @@ export function AppWindow({
   }, [isMobile, x, y]);
 
   const canDrag = !maximized && !isMobile;
+  const mobileWindowTop = `calc(${MOBILE_WINDOW_TOP_PX}px + env(safe-area-inset-top, 0px))`;
   const mobileWindowWidth = `calc(100vw - ${MOBILE_WINDOW_GUTTER_PX}px)`;
-  const mobileWindowHeight = `calc(100dvh - ${MOBILE_WINDOW_RESERVED_HEIGHT_PX}px - env(safe-area-inset-bottom, 0px))`;
+  const mobileWindowHeight = `calc(100dvh - ${MOBILE_WINDOW_RESERVED_HEIGHT_PX}px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))`;
+  const mobileMaximizedHeight = `calc(100dvh - ${MOBILE_MAXIMIZED_BOTTOM_RESERVE_PX}px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))`;
 
   /**
    * Starts dragging from titlebar while ignoring window controls.
@@ -199,16 +202,25 @@ export function AppWindow({
         "mx-auto rounded-2xl border border-border bg-background shadow-xl overflow-hidden",
         "fixed flex h-full flex-col",
         maximized
-          ? "inset-0 left-0 top-0 w-screen h-screen"
+          ? isMobile
+            ? "left-0 w-screen"
+            : "inset-0 left-0 top-0 w-screen h-screen"
           : "left-1/2 -translate-x-1/2",
         className,
       )}
       style={
         maximized
-          ? { x, y }
+          ? isMobile
+            ? {
+                top: "env(safe-area-inset-top, 0px)",
+                height: mobileMaximizedHeight,
+                x,
+                y,
+              }
+            : { x, y }
           : isMobile
             ? {
-                top: MOBILE_WINDOW_TOP_PX,
+                top: mobileWindowTop,
                 width: mobileWindowWidth,
                 height: mobileWindowHeight,
                 x,

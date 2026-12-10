@@ -124,7 +124,7 @@ export default function StatusBar() {
   );
 
   return (
-    <div className="pointer-events-none absolute right-2 top-2 z-10 flex items-center gap-1.5 sm:right-3 sm:gap-2">
+    <div className="pointer-events-none absolute right-2 top-[calc(0.5rem+env(safe-area-inset-top,0px))] z-10 flex items-center gap-1.5 sm:right-3 sm:gap-2">
       <Badge
         asChild
         variant="secondary"
@@ -203,7 +203,7 @@ export default function StatusBar() {
           aria-label="Close calendar"
         >
           <div
-            className="absolute right-2 top-10 rounded-xl border border-border bg-background p-2 shadow-xl"
+            className="absolute right-2 top-[calc(2.75rem+env(safe-area-inset-top,0px))] rounded-xl border border-border bg-background p-2 shadow-xl"
             onClick={(e) => e.stopPropagation()}
             onKeyDown={(e) => e.stopPropagation()}
             role="dialog"
@@ -234,7 +234,7 @@ export default function StatusBar() {
           aria-label="Close clock"
         >
           <div
-            className="absolute right-2 top-10 w-[min(92vw,420px)] rounded-xl border border-border bg-background/95 p-3 shadow-xl backdrop-blur md:p-4"
+            className="absolute right-2 top-[calc(2.75rem+env(safe-area-inset-top,0px))] w-[min(92vw,420px)] rounded-xl border border-border bg-background/95 p-3 shadow-xl backdrop-blur md:p-4"
             onClick={(e) => e.stopPropagation()}
             onKeyDown={(e) => e.stopPropagation()}
             role="dialog"

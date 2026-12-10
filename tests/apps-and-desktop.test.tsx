@@ -421,7 +421,7 @@ describe("AppWindow and status bar", () => {
     render(<AppWindow title="Mobile Window">Mobile body</AppWindow>);
 
     expect(screen.getByRole("dialog", { name: "Mobile Window" })).toHaveStyle({
-      top: "48px",
+      top: "calc(48px + env(safe-area-inset-top, 0px))",
     });
     expect(
       document.querySelector(".cursor-nwse-resize"),
@@ -676,6 +676,48 @@ describe("Desktop and Snake app", () => {
     });
     expect(writeText).toHaveBeenCalledWith(
       "https://satoma.robin.build\nhttps://fungus.build",
+    );
+
+    // Open 2 Selected opens the right-clicked link in Browser and the other in a new tab
+    fireEvent.contextMenu(satomaButton, { clientX: 60, clientY: 60 });
+    fireEvent.click(screen.getByRole("menuitem", { name: "Open 2 Selected" }));
+    expect(
+      await screen.findByRole("dialog", { name: "Browser" }),
+    ).toBeVisible();
+    expect(window.open).toHaveBeenCalledWith(
+      "https://fungus.build",
+      "_blank",
+      "noopener,noreferrer",
+    );
+
+    // Close Browser so subsequent desktop keyboard checks stay focused on desktop
+    fireEvent.contextMenu(desktopRoot, { clientX: 300, clientY: 200 });
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: "Close All Windows" }),
+    );
+
+    // Ctrl-clicking two items and pressing Enter while one icon has focus opens both
+    const filesButton = screen.getByRole("button", { name: "Files" });
+    const readmeButton = screen.getByRole("button", {
+      name: "Open desktop README",
+    });
+    fireEvent.pointerDown(desktopRoot, {
+      button: 0,
+      clientX: 400,
+      clientY: 400,
+    });
+    fireEvent.pointerUp(window);
+    fireEvent.click(filesButton, { ctrlKey: true });
+    readmeButton.focus();
+    fireEvent.click(readmeButton, { ctrlKey: true });
+    fireEvent.keyDown(readmeButton, { key: "Enter" });
+    expect(await screen.findByRole("dialog", { name: "Files" })).toBeVisible();
+    expect(
+      await screen.findByRole("dialog", { name: DESKTOP_README_FILE_NAME }),
+    ).toBeVisible();
+    fireEvent.contextMenu(desktopRoot, { clientX: 300, clientY: 200 });
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: "Close All Windows" }),
     );
 
     // Click empty desktop to clear selection

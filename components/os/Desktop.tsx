@@ -619,10 +619,14 @@ export function Desktop({
   const openSelectedItems = useCallback(
     (ids: readonly string[], preferredLinkId?: string) => {
       const items = sortedDesktopItems.filter((item) => ids.includes(item.id));
-      let openedLink = false;
-      const preferredItem = preferredLinkId
-        ? items.find((item) => item.id === preferredLinkId && item.href)
-        : undefined;
+      const selectedLinks = items.filter(
+        (item): item is DesktopItem & { href: string } =>
+          item.kind === "link" && Boolean(item.href),
+      );
+      const primaryLink =
+        (preferredLinkId
+          ? selectedLinks.find((item) => item.id === preferredLinkId)
+          : undefined) ?? selectedLinks[0];
 
       for (const item of items) {
         if (item.kind !== "link") {
@@ -630,18 +634,20 @@ export function Desktop({
         }
       }
 
-      if (preferredItem) {
-        preferredItem.open();
-        openedLink = true;
-      } else {
-        const firstLink = items.find((item) => item.kind === "link");
-        if (firstLink) {
-          firstLink.open();
-          openedLink = true;
+      if (primaryLink) {
+        primaryLink.open();
+        for (const extraLink of selectedLinks) {
+          if (extraLink.id === primaryLink.id) continue;
+          try {
+            window.open(extraLink.href, "_blank", "noopener,noreferrer");
+          } catch {
+            // Popup blocking should not abort opening the remaining items.
+          }
         }
+        return true;
       }
 
-      return openedLink;
+      return false;
     },
     [sortedDesktopItems],
   );
@@ -866,20 +872,30 @@ export function Desktop({
         return;
       }
 
+      const focusedIconId =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement.dataset.desktopIconId
+          : undefined;
+      const canOpenSelectionWithEnter =
+        document.activeElement === document.body ||
+        document.activeElement === desktopRef.current ||
+        (focusedIconId !== undefined &&
+          selectedIds.length > 1 &&
+          selectedIds.includes(focusedIconId));
+
       if (
         event.key === "Enter" &&
         !contextMenu &&
         selectedIds.length > 0 &&
-        (document.activeElement === document.body ||
-          document.activeElement === desktopRef.current)
+        canOpenSelectionWithEnter
       ) {
         event.preventDefault();
-        openSelectedItems(selectedIds);
+        openSelectedItems(selectedIds, focusedIconId);
       }
     };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
   }, [contextMenu, openSelectedItems, selectedIds, sortedDesktopItems]);
 
   const cycleSortOrder = useCallback(() => {
@@ -1184,7 +1200,7 @@ export function Desktop({
       </div>
 
       {/* Desktop icons */}
-      <div className="absolute left-2 right-2 top-14 grid max-h-[calc(100dvh-9.5rem-env(safe-area-inset-bottom,0px))] grid-cols-3 justify-items-center gap-1.5 overflow-y-auto overscroll-y-contain touch-pan-y [-webkit-overflow-scrolling:touch] sm:left-6 sm:right-auto sm:top-6 sm:flex sm:max-h-[calc(100dvh-6.5rem)] sm:flex-col sm:flex-wrap sm:content-start sm:gap-3 sm:overflow-visible">
+      <div className="absolute left-2 right-2 top-[calc(3.5rem+env(safe-area-inset-top,0px))] grid max-h-[calc(100dvh-9.5rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] grid-cols-3 justify-items-center gap-1.5 overflow-y-auto overscroll-y-contain touch-pan-y [-webkit-overflow-scrolling:touch] sm:left-6 sm:right-auto sm:top-6 sm:flex sm:max-h-[calc(100dvh-6.5rem)] sm:flex-col sm:flex-wrap sm:content-start sm:gap-3 sm:overflow-visible">
         {sortedDesktopItems.map((item) => (
           <DesktopShortcutButton
             key={item.id}
