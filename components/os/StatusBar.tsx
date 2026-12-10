@@ -124,7 +124,7 @@ export default function StatusBar() {
   );
 
   return (
-    <div className="pointer-events-none absolute right-2 top-[calc(0.5rem+env(safe-area-inset-top,0px))] z-10 flex items-center gap-1.5 sm:right-3 sm:gap-2">
+    <div className="pointer-events-none absolute right-[calc(0.5rem+env(safe-area-inset-right,0px))] top-[calc(0.5rem+env(safe-area-inset-top,0px))] z-10 flex items-center gap-1.5 sm:right-[calc(0.75rem+env(safe-area-inset-right,0px))] sm:gap-2">
       <Badge
         asChild
         variant="secondary"

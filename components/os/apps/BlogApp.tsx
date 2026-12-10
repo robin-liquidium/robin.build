@@ -20,6 +20,8 @@ const COPIED_STATE_DURATION_MS = 1600;
 export default function BlogApp({ className, initialSlug }: BlogAppProps) {
   const copiedTimerRef = useRef<number | null>(null);
   const articleRef = useRef<HTMLElement | null>(null);
+  const mobilePickerToggleRef = useRef<HTMLButtonElement | null>(null);
+  const mobilePickerListRef = useRef<HTMLDivElement | null>(null);
   const nativeHistoryInitializedRef = useRef(false);
   const posts = useMemo(() => getBlogPosts(), []);
   const firstPostSlug = posts[0]?.slug ?? "";
@@ -56,9 +58,15 @@ export default function BlogApp({ className, initialSlug }: BlogAppProps) {
       window.clearTimeout(copiedTimerRef.current);
       copiedTimerRef.current = null;
     }
+    const shouldRestorePickerFocus = Boolean(
+      mobilePickerListRef.current?.contains(document.activeElement),
+    );
     setCopied(false);
     setSelectedSlug(slug);
     setMobilePostsOpen(false);
+    if (shouldRestorePickerFocus) {
+      mobilePickerToggleRef.current?.focus({ preventScroll: true });
+    }
     articleRef.current?.scrollTo({ top: 0 });
     window.history.pushState({}, "", `/blog/${slug}`);
     nativeHistoryInitializedRef.current = true;
@@ -130,6 +138,7 @@ export default function BlogApp({ className, initialSlug }: BlogAppProps) {
       {/* Compact mobile post picker so the article owns almost the full screen */}
       <div className="shrink-0 border-b border-border/80 md:hidden">
         <button
+          ref={mobilePickerToggleRef}
           type="button"
           aria-expanded={mobilePostsOpen}
           onClick={() => setMobilePostsOpen((open) => !open)}
@@ -154,7 +163,10 @@ export default function BlogApp({ className, initialSlug }: BlogAppProps) {
         </button>
 
         {mobilePostsOpen ? (
-          <div className="max-h-60 space-y-1 overflow-y-auto overscroll-y-contain border-t border-border/70 p-2 touch-pan-y [-webkit-overflow-scrolling:touch]">
+          <div
+            ref={mobilePickerListRef}
+            className="max-h-60 space-y-1 overflow-y-auto overscroll-y-contain border-t border-border/70 p-2 touch-pan-y [-webkit-overflow-scrolling:touch]"
+          >
             {posts.map((post) => (
               <button
                 className={cn(

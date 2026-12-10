@@ -758,16 +758,17 @@ describe("Desktop and Snake app", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Sort Icons (A-Z)" }));
     expect(screen.getByRole("status")).toHaveTextContent("Sorted icons A-Z");
 
+    // Focus a desktop icon before opening a reader window; the open window owns Cmd/Ctrl+A
+    satomaButton.focus();
     fireEvent.contextMenu(desktopRoot, { clientX: 300, clientY: 200 });
     fireEvent.click(
       screen.getByRole("menuitem", { name: "About robin.build" }),
     );
-    expect(
-      await screen.findByRole("dialog", { name: "About robin.build.txt" }),
-    ).toBeVisible();
+    const aboutDialog = await screen.findByRole("dialog", {
+      name: "About robin.build.txt",
+    });
+    expect(aboutDialog).toBeVisible();
 
-    // While a reader window owns keyboard interaction, Cmd/Ctrl+A does not hijack text selection
-    satomaButton.focus();
     const selectAllInReader = new KeyboardEvent("keydown", {
       key: "a",
       ctrlKey: true,
@@ -780,13 +781,10 @@ describe("Desktop and Snake app", () => {
     expect(selectAllInReader.defaultPrevented).toBe(false);
     expect(budsButton).toHaveAttribute("data-selected", "false");
 
-    // Clicking back on the desktop restores desktop Cmd/Ctrl+A selection
-    fireEvent.pointerDown(desktopRoot, {
-      button: 0,
-      clientX: 400,
-      clientY: 400,
+    // Moving focus to a desktop shortcut gives the desktop keyboard ownership again
+    act(() => {
+      budsButton.focus();
     });
-    fireEvent.pointerUp(window);
     const selectAllOnDesktop = new KeyboardEvent("keydown", {
       key: "a",
       ctrlKey: true,
@@ -799,6 +797,19 @@ describe("Desktop and Snake app", () => {
     expect(selectAllOnDesktop.defaultPrevented).toBe(true);
     expect(satomaButton).toHaveAttribute("data-selected", "true");
     expect(budsButton).toHaveAttribute("data-selected", "true");
+
+    // Clicking inside the reader returns keyboard ownership to the window
+    fireEvent.pointerDown(aboutDialog);
+    const selectAllAfterWindowClick = new KeyboardEvent("keydown", {
+      key: "a",
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    act(() => {
+      document.body.dispatchEvent(selectAllAfterWindowClick);
+    });
+    expect(selectAllAfterWindowClick.defaultPrevented).toBe(false);
 
     // Ctrl+Click multi-selects without opening
     fireEvent.click(budsButton, { ctrlKey: true });

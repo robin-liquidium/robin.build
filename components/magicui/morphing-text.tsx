@@ -72,11 +72,16 @@ const useMorphingText = (texts: string[], paused: boolean) => {
   }, []);
 
   useEffect(() => {
-    const reducedMotion =
-      typeof window !== "undefined" &&
-      Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+    const mediaQuery =
+      typeof window !== "undefined"
+        ? window.matchMedia?.("(prefers-reduced-motion: reduce)")
+        : undefined;
 
-    if (paused || reducedMotion) {
+    let animationFrameId = 0;
+
+    const showStaticText = () => {
+      cancelAnimationFrame(animationFrameId);
+      animationFrameId = 0;
       const [current1, current2] = [text1Ref.current, text2Ref.current];
       if (current1 && current2) {
         current1.style.filter = "none";
@@ -85,11 +90,7 @@ const useMorphingText = (texts: string[], paused: boolean) => {
         current2.style.opacity = "100%";
         current2.textContent = texts[textIndexRef.current % texts.length] ?? "";
       }
-      return;
-    }
-
-    let animationFrameId = 0;
-    timeRef.current = new Date();
+    };
 
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
@@ -108,8 +109,21 @@ const useMorphingText = (texts: string[], paused: boolean) => {
       else doCooldown();
     };
 
-    animate();
+    const syncLoop = () => {
+      if (paused || Boolean(mediaQuery?.matches)) {
+        showStaticText();
+        return;
+      }
+      if (!animationFrameId) {
+        timeRef.current = new Date();
+        animate();
+      }
+    };
+
+    syncLoop();
+    mediaQuery?.addEventListener?.("change", syncLoop);
     return () => {
+      mediaQuery?.removeEventListener?.("change", syncLoop);
       cancelAnimationFrame(animationFrameId);
     };
   }, [doMorph, doCooldown, paused, texts]);

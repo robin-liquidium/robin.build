@@ -688,7 +688,7 @@ export function computeDrawerKeyboardLayout(params: {
         type: "list",
         items: [
           "Ship a valid web app manifest with display: 'standalone' (or 'fullscreen') and proper 180px/192px/512px icons.",
-          "Detect iOS non-standalone mode via /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.matchMedia('(display-mode: standalone)').matches and show a short 'Add to Home Screen to enable alerts' step instead of a broken toggle.",
+          "Detect iOS non-standalone mode via (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && !window.matchMedia('(display-mode: standalone)').matches and show a short 'Add to Home Screen to enable alerts' step instead of a broken toggle.",
           "Call Notification.requestPermission() strictly inside a direct user click handler, right after the user opts into a concrete event (for example, 'Alert me when my health factor drops below 1.2').",
         ],
       },
@@ -745,7 +745,18 @@ self.addEventListener("notificationclick", (event) => {
       {
         type: "code",
         language: "ts",
-        code: `export async function subscribeWebPush(vapidPublicKey: string) {
+        code: `function urlBase64ToUint8Array(base64Url: string): Uint8Array<ArrayBuffer> {
+  const padding = "=".repeat((4 - (base64Url.length % 4)) % 4);
+  const base64 = (base64Url + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64);
+  const bytes = new Uint8Array(new ArrayBuffer(raw.length));
+  for (let i = 0; i < raw.length; i++) {
+    bytes[i] = raw.charCodeAt(i);
+  }
+  return bytes;
+}
+
+export async function subscribeWebPush(vapidPublicKey: string) {
   if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
     return { ok: false as const, reason: "unsupported" };
   }
@@ -766,11 +777,14 @@ self.addEventListener("notificationclick", (event) => {
       applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
     }));
 
-  await fetch("/api/push/subscribe", {
+  const response = await fetch("/api/push/subscribe", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(subscription.toJSON()),
   });
+  if (!response.ok) {
+    return { ok: false as const, reason: "server-error", status: response.status };
+  }
 
   return { ok: true as const, subscription };
 }`,
@@ -1178,6 +1192,7 @@ const optPos = (a: PosState): PosState => ({
 export function evalClassString(text: string): PosState {
   let state = EMPTY;
   for (const token of text.split(/\\s+/)) {
+    if (token === "static!") return { pos: false, canStatic: true };
     if (BASE_POS.has(token)) state = { pos: true, canStatic: false };
     else if (token === "static") state = { pos: false, canStatic: true };
   }

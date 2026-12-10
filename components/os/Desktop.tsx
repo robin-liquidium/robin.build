@@ -73,6 +73,11 @@ const loadNotesApp = () => import("@/components/os/apps/NotesApp");
 const loadSnakeApp = () => import("@/components/os/apps/SnakeApp");
 const loadTextReaderApp = () => import("@/components/os/apps/TextReaderApp");
 
+/** Swallows best-effort chunk prefetch failures without masking React.lazy errors. */
+function prefetchApp(loader: () => Promise<unknown>): void {
+  void loader().catch(() => {});
+}
+
 const BrowserApp = lazy(loadBrowserApp);
 const CalculatorApp = lazy(loadCalculatorApp);
 const BlogApp = lazy(loadBlogApp);
@@ -118,6 +123,7 @@ interface DesktopShortcutButtonProps {
   buttonRef: (node: HTMLButtonElement | null) => void;
   onClick: (event: ReactMouseEvent<HTMLButtonElement>) => void;
   onContextMenu: (event: ReactMouseEvent<HTMLButtonElement>) => void;
+  onFocus?: () => void;
   onPrefetch?: () => void;
 }
 
@@ -141,6 +147,7 @@ function DesktopShortcutButton({
   buttonRef,
   onClick,
   onContextMenu,
+  onFocus,
   onPrefetch,
 }: DesktopShortcutButtonProps) {
   return (
@@ -161,6 +168,7 @@ function DesktopShortcutButton({
       aria-label={ariaLabel}
       onClick={onClick}
       onContextMenu={onContextMenu}
+      onFocus={onFocus}
       onPointerDown={onPrefetch}
       onPointerEnter={onPrefetch}
     >
@@ -429,13 +437,13 @@ export function Desktop({
   // Warm lightweight app chunks on idle so first taps on mobile and desktop open immediately.
   useEffect(() => {
     const preloadCoreApps = () => {
-      void loadFilesApp();
-      void loadCalculatorApp();
-      void loadBlogApp();
-      void loadBrowserApp();
-      void loadTextReaderApp();
-      void loadImageViewerApp();
-      void loadSnakeApp();
+      prefetchApp(loadFilesApp);
+      prefetchApp(loadCalculatorApp);
+      prefetchApp(loadBlogApp);
+      prefetchApp(loadBrowserApp);
+      prefetchApp(loadTextReaderApp);
+      prefetchApp(loadImageViewerApp);
+      prefetchApp(loadSnakeApp);
     };
     const idleApi = window as Window & {
       requestIdleCallback?: (callback: () => void) => number;
@@ -534,7 +542,7 @@ export function Desktop({
           bringToFront("files");
         },
         prefetch: () => {
-          void loadFilesApp();
+          prefetchApp(loadFilesApp);
         },
       },
       {
@@ -552,7 +560,7 @@ export function Desktop({
           bringToFront("text");
         },
         prefetch: () => {
-          void loadTextReaderApp();
+          prefetchApp(loadTextReaderApp);
         },
       },
       {
@@ -568,7 +576,7 @@ export function Desktop({
           bringToFront("blog");
         },
         prefetch: () => {
-          void loadBlogApp();
+          prefetchApp(loadBlogApp);
         },
       },
     ];
@@ -598,7 +606,7 @@ export function Desktop({
         ),
         open: () => openInBrowser(shortcut.href),
         prefetch: () => {
-          void loadBrowserApp();
+          prefetchApp(loadBrowserApp);
         },
       }),
     );
@@ -793,12 +801,14 @@ export function Desktop({
       setContextMenu(null);
       dragCleanupRef.current?.();
 
+      const activePointerId = event.pointerId;
       const startPoint: Point = { x: event.clientX, y: event.clientY };
       const additive = event.shiftKey || event.metaKey || event.ctrlKey;
       const baseSelection = additive ? selectedIds : [];
       let dragged = false;
 
       const handlePointerMove = (moveEvent: PointerEvent) => {
+        if (moveEvent.pointerId !== activePointerId) return;
         const currentPoint: Point = {
           x: moveEvent.clientX,
           y: moveEvent.clientY,
@@ -827,7 +837,8 @@ export function Desktop({
         }
       };
 
-      const finishDrag = () => {
+      const finishDrag = (endEvent: PointerEvent) => {
+        if (endEvent.pointerId !== activePointerId) return;
         window.removeEventListener("pointermove", handlePointerMove);
         window.removeEventListener("pointerup", finishDrag);
         window.removeEventListener("pointercancel", finishDrag);
@@ -979,6 +990,8 @@ export function Desktop({
                       ? "Copied link"
                       : `Copied ${selectedLinks.length} links`,
                   );
+                } else {
+                  showToast("Could not copy to clipboard");
                 }
               });
             },
@@ -1033,6 +1046,8 @@ export function Desktop({
                 if (copied) {
                   haptic("success");
                   showToast("Copied link");
+                } else {
+                  showToast("Could not copy to clipboard");
                 }
               });
             },
@@ -1078,8 +1093,8 @@ export function Desktop({
 
     const desktopEntries: ContextMenuEntry[] = [
       {
-        id: "new-note",
-        label: "New Note",
+        id: "open-notes",
+        label: "Open Notes",
         icon: <StickyNote className="h-3.5 w-3.5" />,
         onSelect: () => {
           openNotes();
@@ -1217,7 +1232,7 @@ export function Desktop({
       </div>
 
       {/* Desktop icons */}
-      <div className="absolute left-2 right-2 top-[calc(3.5rem+env(safe-area-inset-top,0px))] grid max-h-[calc(100dvh-9.5rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] grid-cols-3 justify-items-center gap-1.5 overflow-y-auto overscroll-y-contain touch-pan-y [-webkit-overflow-scrolling:touch] sm:left-6 sm:right-auto sm:top-6 sm:flex sm:max-h-[calc(100dvh-6.5rem)] sm:flex-col sm:flex-wrap sm:content-start sm:gap-3 sm:overflow-visible">
+      <div className="absolute left-[calc(0.5rem+env(safe-area-inset-left,0px))] right-[calc(0.5rem+env(safe-area-inset-right,0px))] top-[calc(3.5rem+env(safe-area-inset-top,0px))] grid max-h-[calc(100dvh-9.5rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] grid-cols-3 justify-items-center gap-1.5 overflow-y-auto overscroll-y-contain touch-pan-y [-webkit-overflow-scrolling:touch] sm:left-[calc(1.5rem+env(safe-area-inset-left,0px))] sm:right-auto sm:top-6 sm:flex sm:max-h-[calc(100dvh-6.5rem)] sm:flex-col sm:flex-wrap sm:content-start sm:gap-3 sm:overflow-visible">
         {sortedDesktopItems.map((item) => (
           <DesktopShortcutButton
             key={item.id}
@@ -1230,6 +1245,9 @@ export function Desktop({
             }}
             onClick={(event) => handleShortcutClick(item, event)}
             onContextMenu={(event) => handleShortcutContextMenu(item, event)}
+            onFocus={() => {
+              keyboardSurfaceRef.current = "desktop";
+            }}
             onPrefetch={item.prefetch}
             icon={item.icon}
           />
@@ -1293,7 +1311,7 @@ export function Desktop({
                 active: activeWindowKey === "browser",
                 isOpen: browserState.open,
                 onPrefetch: () => {
-                  void loadBrowserApp();
+                  prefetchApp(loadBrowserApp);
                 },
                 onClick: () => {
                   if (browserState.open && activeWindowKey === "browser") {
@@ -1310,7 +1328,7 @@ export function Desktop({
                 active: activeWindowKey === "files",
                 isOpen: filesOpen,
                 onPrefetch: () => {
-                  void loadFilesApp();
+                  prefetchApp(loadFilesApp);
                 },
                 onClick: () => {
                   if (filesOpen && activeWindowKey === "files") {
@@ -1329,7 +1347,7 @@ export function Desktop({
                 active: activeWindowKey === "calc",
                 isOpen: calcOpen,
                 onPrefetch: () => {
-                  void loadCalculatorApp();
+                  prefetchApp(loadCalculatorApp);
                 },
                 onClick: () => {
                   if (calcOpen && activeWindowKey === "calc") {
@@ -1347,7 +1365,7 @@ export function Desktop({
                 active: activeWindowKey === "notes",
                 isOpen: notesOpen,
                 onPrefetch: () => {
-                  void loadNotesApp();
+                  prefetchApp(loadNotesApp);
                 },
                 onClick: () => {
                   if (notesOpen && activeWindowKey === "notes") {
@@ -1365,7 +1383,7 @@ export function Desktop({
                 active: activeWindowKey === "blog",
                 isOpen: blogOpen,
                 onPrefetch: () => {
-                  void loadBlogApp();
+                  prefetchApp(loadBlogApp);
                 },
                 onClick: () => {
                   if (blogOpen && activeWindowKey === "blog") {
@@ -1387,259 +1405,261 @@ export function Desktop({
         </div>
       </div>
 
-      {/* App windows */}
-      {filesOpen && (
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{ zIndex: zMap.files ?? 20 }}
-        >
+      {/* App windows stay in an isolated stacking context below mobile dock (z-90) and context menu (z-100) */}
+      <div className="pointer-events-none absolute inset-0 z-20 isolate">
+        {filesOpen && (
           <div
-            data-desktop-interactive="true"
-            data-desktop-window="true"
-            className="pointer-events-auto"
-            onPointerDown={() => bringToFront("files")}
+            className="pointer-events-none absolute inset-0"
+            style={{ zIndex: zMap.files ?? 20 }}
           >
-            <AppWindow
-              title="Files"
-              onClose={closeFiles}
-              onMinimize={closeFiles}
-              dragConstraints={desktopRef}
-              initialWidth={980}
-              initialHeight={600}
+            <div
+              data-desktop-interactive="true"
+              data-desktop-window="true"
+              className="pointer-events-auto"
+              onPointerDown={() => bringToFront("files")}
             >
-              <Suspense fallback={<WindowLoading label="Files" />}>
-                <FilesApp
-                  onOpenText={openTextReader}
-                  onOpenImage={openImageViewer}
-                  onOpenLink={({ href }) => openInBrowser(href)}
-                  onOpenApp={({ appId }) => {
-                    if (appId === "calculator") {
-                      openCalc();
-                      bringToFront("calc");
-                    } else if (appId === "notes") {
-                      openNotes();
-                      bringToFront("notes");
-                    } else if (appId === "blog") {
-                      openBlog();
-                      bringToFront("blog");
-                    } else if (appId === "snake") {
-                      openSnake();
-                      bringToFront("snake");
-                    } else if (appId === "files") {
-                      openFiles();
-                      bringToFront("files");
-                    } else if (appId === "browser") {
-                      openBrowser();
-                    }
-                  }}
-                />
-              </Suspense>
-            </AppWindow>
+              <AppWindow
+                title="Files"
+                onClose={closeFiles}
+                onMinimize={closeFiles}
+                dragConstraints={desktopRef}
+                initialWidth={980}
+                initialHeight={600}
+              >
+                <Suspense fallback={<WindowLoading label="Files" />}>
+                  <FilesApp
+                    onOpenText={openTextReader}
+                    onOpenImage={openImageViewer}
+                    onOpenLink={({ href }) => openInBrowser(href)}
+                    onOpenApp={({ appId }) => {
+                      if (appId === "calculator") {
+                        openCalc();
+                        bringToFront("calc");
+                      } else if (appId === "notes") {
+                        openNotes();
+                        bringToFront("notes");
+                      } else if (appId === "blog") {
+                        openBlog();
+                        bringToFront("blog");
+                      } else if (appId === "snake") {
+                        openSnake();
+                        bringToFront("snake");
+                      } else if (appId === "files") {
+                        openFiles();
+                        bringToFront("files");
+                      } else if (appId === "browser") {
+                        openBrowser();
+                      }
+                    }}
+                  />
+                </Suspense>
+              </AppWindow>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {browserState.open && (
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{ zIndex: zMap.browser ?? 20 }}
-        >
+        {browserState.open && (
           <div
-            data-desktop-interactive="true"
-            data-desktop-window="true"
-            className="pointer-events-auto"
-            onPointerDown={() => bringToFront("browser")}
+            className="pointer-events-none absolute inset-0"
+            style={{ zIndex: zMap.browser ?? 20 }}
           >
-            <AppWindow
-              title="Browser"
-              onClose={closeBrowser}
-              onMinimize={closeBrowser}
-              dragConstraints={desktopRef}
-              initialWidth={1100}
-              initialHeight={680}
-              minWidth={460}
-              minHeight={360}
+            <div
+              data-desktop-interactive="true"
+              data-desktop-window="true"
+              className="pointer-events-auto"
+              onPointerDown={() => bringToFront("browser")}
             >
-              <Suspense fallback={<WindowLoading label="Browser" />}>
-                <BrowserApp initialUrl={browserState.url} />
-              </Suspense>
-            </AppWindow>
+              <AppWindow
+                title="Browser"
+                onClose={closeBrowser}
+                onMinimize={closeBrowser}
+                dragConstraints={desktopRef}
+                initialWidth={1100}
+                initialHeight={680}
+                minWidth={460}
+                minHeight={360}
+              >
+                <Suspense fallback={<WindowLoading label="Browser" />}>
+                  <BrowserApp initialUrl={browserState.url} />
+                </Suspense>
+              </AppWindow>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {calcOpen && (
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{ zIndex: zMap.calc ?? 20 }}
-        >
+        {calcOpen && (
           <div
-            data-desktop-interactive="true"
-            data-desktop-window="true"
-            className="pointer-events-auto"
-            onPointerDown={() => bringToFront("calc")}
+            className="pointer-events-none absolute inset-0"
+            style={{ zIndex: zMap.calc ?? 20 }}
           >
-            <AppWindow
-              title="Calculator"
-              onClose={closeCalc}
-              onMinimize={closeCalc}
-              dragConstraints={desktopRef}
-              initialWidth={360}
-              initialHeight={610}
-              minWidth={280}
-              minHeight={360}
-              resizable={false}
+            <div
+              data-desktop-interactive="true"
+              data-desktop-window="true"
+              className="pointer-events-auto"
+              onPointerDown={() => bringToFront("calc")}
             >
-              <Suspense fallback={<WindowLoading label="Calculator" />}>
-                <CalculatorApp />
-              </Suspense>
-            </AppWindow>
+              <AppWindow
+                title="Calculator"
+                onClose={closeCalc}
+                onMinimize={closeCalc}
+                dragConstraints={desktopRef}
+                initialWidth={360}
+                initialHeight={610}
+                minWidth={280}
+                minHeight={360}
+                resizable={false}
+              >
+                <Suspense fallback={<WindowLoading label="Calculator" />}>
+                  <CalculatorApp />
+                </Suspense>
+              </AppWindow>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {notesOpen && (
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{ zIndex: zMap.notes ?? 20 }}
-        >
+        {notesOpen && (
           <div
-            data-desktop-interactive="true"
-            data-desktop-window="true"
-            className="pointer-events-auto"
-            onPointerDown={() => bringToFront("notes")}
+            className="pointer-events-none absolute inset-0"
+            style={{ zIndex: zMap.notes ?? 20 }}
           >
-            <AppWindow
-              title="Notes"
-              onClose={closeNotes}
-              onMinimize={closeNotes}
-              dragConstraints={desktopRef}
-              initialWidth={820}
-              initialHeight={560}
+            <div
+              data-desktop-interactive="true"
+              data-desktop-window="true"
+              className="pointer-events-auto"
+              onPointerDown={() => bringToFront("notes")}
             >
-              <Suspense fallback={<WindowLoading label="Notes" />}>
-                <NotesApp />
-              </Suspense>
-            </AppWindow>
+              <AppWindow
+                title="Notes"
+                onClose={closeNotes}
+                onMinimize={closeNotes}
+                dragConstraints={desktopRef}
+                initialWidth={820}
+                initialHeight={560}
+              >
+                <Suspense fallback={<WindowLoading label="Notes" />}>
+                  <NotesApp />
+                </Suspense>
+              </AppWindow>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {blogOpen && (
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{ zIndex: zMap.blog ?? 20 }}
-        >
+        {blogOpen && (
           <div
-            data-desktop-interactive="true"
-            data-desktop-window="true"
-            className="pointer-events-auto"
-            onPointerDown={() => bringToFront("blog")}
+            className="pointer-events-none absolute inset-0"
+            style={{ zIndex: zMap.blog ?? 20 }}
           >
-            <AppWindow
-              title="Blog"
-              onClose={closeBlog}
-              onMinimize={closeBlog}
-              dragConstraints={desktopRef}
-              initialWidth={960}
-              initialHeight={660}
-              minWidth={360}
-              minHeight={420}
+            <div
+              data-desktop-interactive="true"
+              data-desktop-window="true"
+              className="pointer-events-auto"
+              onPointerDown={() => bringToFront("blog")}
             >
-              <Suspense fallback={<WindowLoading label="Blog" />}>
-                <BlogApp initialSlug={initialBlogSlug} />
-              </Suspense>
-            </AppWindow>
+              <AppWindow
+                title="Blog"
+                onClose={closeBlog}
+                onMinimize={closeBlog}
+                dragConstraints={desktopRef}
+                initialWidth={960}
+                initialHeight={660}
+                minWidth={360}
+                minHeight={420}
+              >
+                <Suspense fallback={<WindowLoading label="Blog" />}>
+                  <BlogApp initialSlug={initialBlogSlug} />
+                </Suspense>
+              </AppWindow>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {textReader.open && (
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{ zIndex: zMap.text ?? 20 }}
-        >
+        {textReader.open && (
           <div
-            data-desktop-interactive="true"
-            data-desktop-window="true"
-            className="pointer-events-auto"
-            onPointerDown={() => bringToFront("text")}
+            className="pointer-events-none absolute inset-0"
+            style={{ zIndex: zMap.text ?? 20 }}
           >
-            <AppWindow
-              title={textReader.fileName ?? "Text Reader"}
-              onClose={closeTextReader}
-              onMinimize={closeTextReader}
-              dragConstraints={desktopRef}
-              initialWidth={780}
-              initialHeight={520}
+            <div
+              data-desktop-interactive="true"
+              data-desktop-window="true"
+              className="pointer-events-auto"
+              onPointerDown={() => bringToFront("text")}
             >
-              <Suspense fallback={<WindowLoading label="Text Reader" />}>
-                <TextReaderApp
-                  fileName={textReader.fileName ?? "Untitled.txt"}
-                  content={textReader.content ?? ""}
-                />
-              </Suspense>
-            </AppWindow>
+              <AppWindow
+                title={textReader.fileName ?? "Text Reader"}
+                onClose={closeTextReader}
+                onMinimize={closeTextReader}
+                dragConstraints={desktopRef}
+                initialWidth={780}
+                initialHeight={520}
+              >
+                <Suspense fallback={<WindowLoading label="Text Reader" />}>
+                  <TextReaderApp
+                    fileName={textReader.fileName ?? "Untitled.txt"}
+                    content={textReader.content ?? ""}
+                  />
+                </Suspense>
+              </AppWindow>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {imageViewer.open && (
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{ zIndex: zMap.image ?? 20 }}
-        >
+        {imageViewer.open && (
           <div
-            data-desktop-interactive="true"
-            data-desktop-window="true"
-            className="pointer-events-auto"
-            onPointerDown={() => bringToFront("image")}
+            className="pointer-events-none absolute inset-0"
+            style={{ zIndex: zMap.image ?? 20 }}
           >
-            <AppWindow
-              title={imageViewer.fileName ?? "Image Viewer"}
-              onClose={closeImageViewer}
-              onMinimize={closeImageViewer}
-              dragConstraints={desktopRef}
-              initialWidth={720}
-              initialHeight={560}
+            <div
+              data-desktop-interactive="true"
+              data-desktop-window="true"
+              className="pointer-events-auto"
+              onPointerDown={() => bringToFront("image")}
             >
-              <Suspense fallback={<WindowLoading label="Image Viewer" />}>
-                <ImageViewerApp
-                  fileName={imageViewer.fileName ?? "image"}
-                  src={imageViewer.src ?? ""}
-                />
-              </Suspense>
-            </AppWindow>
+              <AppWindow
+                title={imageViewer.fileName ?? "Image Viewer"}
+                onClose={closeImageViewer}
+                onMinimize={closeImageViewer}
+                dragConstraints={desktopRef}
+                initialWidth={720}
+                initialHeight={560}
+              >
+                <Suspense fallback={<WindowLoading label="Image Viewer" />}>
+                  <ImageViewerApp
+                    fileName={imageViewer.fileName ?? "image"}
+                    src={imageViewer.src ?? ""}
+                  />
+                </Suspense>
+              </AppWindow>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {snakeOpen && (
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{ zIndex: zMap.snake ?? 20 }}
-        >
+        {snakeOpen && (
           <div
-            data-desktop-interactive="true"
-            data-desktop-window="true"
-            className="pointer-events-auto"
-            onPointerDown={() => bringToFront("snake")}
+            className="pointer-events-none absolute inset-0"
+            style={{ zIndex: zMap.snake ?? 20 }}
           >
-            <AppWindow
-              title="Snake"
-              onClose={closeSnake}
-              onMinimize={closeSnake}
-              dragConstraints={desktopRef}
-              initialWidth={520}
-              initialHeight={640}
+            <div
+              data-desktop-interactive="true"
+              data-desktop-window="true"
+              className="pointer-events-auto"
+              onPointerDown={() => bringToFront("snake")}
             >
-              <Suspense fallback={<WindowLoading label="Snake" />}>
-                <SnakeApp />
-              </Suspense>
-            </AppWindow>
+              <AppWindow
+                title="Snake"
+                onClose={closeSnake}
+                onMinimize={closeSnake}
+                dragConstraints={desktopRef}
+                initialWidth={520}
+                initialHeight={640}
+              >
+                <Suspense fallback={<WindowLoading label="Snake" />}>
+                  <SnakeApp />
+                </Suspense>
+              </AppWindow>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

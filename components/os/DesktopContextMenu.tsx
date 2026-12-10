@@ -137,7 +137,7 @@ export function DesktopContextMenu({
       style={{ left: coords.x, top: coords.y }}
       onContextMenu={(event) => event.preventDefault()}
       className={cn(
-        "fixed z-[100] min-w-[216px] rounded-xl border border-border/90 bg-popover/95 p-1 text-popover-foreground shadow-xl backdrop-blur-md",
+        "fixed z-[100] max-h-[calc(100dvh-16px)] min-w-[216px] overflow-y-auto rounded-xl border border-border/90 bg-popover/95 p-1 text-popover-foreground shadow-xl backdrop-blur-md",
         "animate-in fade-in-0 zoom-in-95 duration-100",
       )}
     >

@@ -94,7 +94,10 @@ const DockIconButton = React.forwardRef<HTMLButtonElement, DockIconButtonProps>(
         {isOpen ? (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-0.5 hidden h-1 w-1 rounded-full bg-foreground/70 sm:block"
+            className={cn(
+              "pointer-events-none absolute bottom-0.5 h-1 w-1 rounded-full bg-foreground/70",
+              active ? "hidden sm:block" : "block",
+            )}
           />
         ) : null}
         <Haptic kind="selection" />
@@ -111,7 +114,7 @@ const Dock = React.forwardRef<HTMLElement, DockProps>(
         ref={ref}
         aria-label="Taskbar"
         className={cn(
-          "pointer-events-none relative w-full px-3 pb-[max(0.5625rem,env(safe-area-inset-bottom))]",
+          "pointer-events-none relative w-full pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pb-[max(0.5625rem,env(safe-area-inset-bottom))]",
           "sm:w-auto sm:px-0 sm:pb-2",
           className,
         )}
