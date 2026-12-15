@@ -259,16 +259,18 @@
 @source "../../node_modules/@blocknote/shadcn/**/*.{js,ts,jsx,tsx}";
 
 /* BlockNote overrides to match app aesthetics */
-.bn-container {
+.bn-root {
   /* Remove grey card background and rounding */
-  --bn-colors-editor-background: transparent;
-  --bn-border-radius: 0px;
-  --bn-font-family: var(--font-sans);
+  --bn-background-color-editor: transparent;
+  --bn-radius-small: 0px;
+  --bn-radius-medium: 0px;
+  --bn-radius-large: 0px;
+  --bn-font-family-default: var(--font-sans);
   font-size: 0.92rem; /* slightly smaller overall scale */
 }
 
-.bn-container[data-color-scheme="dark"] {
-  --bn-colors-editor-background: transparent;
+.bn-root[data-color-scheme="dark"] {
+  --bn-background-color-editor: transparent;
 }
 
 /* Tighter left/right padding and no rounded card */
